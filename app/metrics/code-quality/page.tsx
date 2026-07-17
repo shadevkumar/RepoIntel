@@ -1,34 +1,19 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import type { RepoReport, CategoryScore } from "../../components/Dashboard";
+import { useStoredReport } from "@/lib/useStoredReport";
 
 export default function CodeQualityMetrics() {
-  const [report, setReport] = useState<RepoReport | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { report, loading } = useStoredReport();
   const router = useRouter();
 
   useEffect(() => {
-    // Get report data from localStorage
-    try {
-      const storedReport = localStorage.getItem("repoIntelReport");
-      if (storedReport) {
-        const parsedReport = JSON.parse(storedReport);
-        setReport(parsedReport);
-      } else {
-        // No report found, redirect to home after a brief delay
-        setTimeout(() => {
-          router.push("/");
-        }, 1500);
-      }
-    } catch (error) {
-      console.error("Error loading report:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, [router]);
+    if (loading || report) return;
+    const redirect = window.setTimeout(() => router.push("/"), 1500);
+    return () => window.clearTimeout(redirect);
+  }, [loading, report, router]);
 
   const codeQualityData = report?.categories?.code_quality;
 

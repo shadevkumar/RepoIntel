@@ -9,7 +9,6 @@ import CategoryCard from "./CategoryCard";
 import RadarChart from "./RadarChart";
 import MetadataPanel from "./MetadataPanel";
 import FileTypeChart from "./FileTypeChart";
-import { cn } from "@/lib/utils";
 
 // Types that will be defined in the page.ts file
 export interface CategoryScore {
@@ -110,7 +109,44 @@ function gradeColor(grade: string): string {
   return map[grade] || "var(--text-muted)";
 }
 
+function getTrustDecision(report: RepoReport) {
+  const criticalRisks = report.dependency_risk?.critical_count || 0;
+  const highRisks = report.dependency_risk?.high_count || 0;
+  const rankedCategories = Object.entries(report.categories).toSorted(
+    ([, first], [, second]) => first.score - second.score,
+  );
+  const priorities = Array.from(
+    new Set(
+      rankedCategories.flatMap(([, category]) => category.suggestions.slice(0, 1)),
+    ),
+  ).slice(0, 3);
+
+  if (criticalRisks > 0 || report.overall_score < 60) {
+    return {
+      label: "High scrutiny",
+      summary: "Do not adopt this repository without resolving the highest-risk findings first.",
+      color: "var(--accent-red)",
+      priorities,
+    };
+  }
+  if (highRisks > 0 || report.overall_score < 75) {
+    return {
+      label: "Review before adoption",
+      summary: "The repository is usable, but its weakest signals deserve an owner and a plan.",
+      color: "var(--accent-yellow)",
+      priorities,
+    };
+  }
+  return {
+    label: "Ready to explore",
+    summary: "The repository shows healthy adoption signals with no immediate critical blockers.",
+    color: "var(--grade-a)",
+    priorities,
+  };
+}
+
 export default function Dashboard({ report }: Props) {
+  const trustDecision = getTrustDecision(report);
   // Animation variants for staggered animations
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -142,6 +178,45 @@ export default function Dashboard({ report }: Props) {
       initial="hidden"
       animate="show"
     >
+      <motion.div variants={itemVariants}>
+        <Card className="overflow-hidden border-white/10 bg-[linear-gradient(120deg,rgba(255,255,255,0.045),rgba(255,255,255,0.018))] p-0">
+          <div className="grid gap-6 p-6 lg:grid-cols-[minmax(220px,0.8fr)_minmax(0,1.2fr)_minmax(280px,1fr)] lg:items-center">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                Trust decision
+              </div>
+              <div className="mt-3 flex items-center gap-3">
+                <span
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ backgroundColor: trustDecision.color, boxShadow: `0 0 18px ${trustDecision.color}` }}
+                />
+                <h2 className="text-2xl font-semibold text-white">{trustDecision.label}</h2>
+              </div>
+            </div>
+
+            <p className="text-sm leading-7 text-[var(--text-secondary)]">
+              {trustDecision.summary}
+            </p>
+
+            <div className="border-t border-white/8 pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                First priorities
+              </div>
+              <ol className="mt-3 space-y-2">
+                {trustDecision.priorities.length > 0 ? trustDecision.priorities.map((priority, index) => (
+                  <li key={priority} className="flex gap-3 text-xs leading-5 text-[var(--text-secondary)]">
+                    <span className="font-mono text-[var(--accent-blue)]">{index + 1}</span>
+                    <span>{priority}</span>
+                  </li>
+                )) : (
+                  <li className="text-xs text-[var(--text-secondary)]">No immediate blockers detected.</li>
+                )}
+              </ol>
+            </div>
+          </div>
+        </Card>
+      </motion.div>
+
       {/* Header row: Overall Score + Summary */}
       <motion.div className="grid grid-cols-1 lg:grid-cols-3 gap-4" variants={containerVariants}>
         {/* Score Gauge */}
@@ -236,7 +311,7 @@ export default function Dashboard({ report }: Props) {
           const config = CATEGORY_CONFIG[key];
           if (!config) return null;
           return (
-            <motion.div key={key} variants={itemVariants}>
+            <motion.div id={`category-${key.replace("_", "-")}`} key={key} variants={itemVariants}>
               <CategoryCard
                 label={config.label}
                 icon={config.icon}

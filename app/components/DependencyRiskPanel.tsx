@@ -3,14 +3,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DependencyRiskReport, DependencyRisk } from "./Dashboard";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from "@/components/ui/table";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,13 +24,6 @@ const RISK_COLORS: Record<string, string> = {
   high: "#ff8844",
   medium: "var(--accent-yellow)",
   low: "var(--accent-green)",
-};
-
-const RISK_BG: Record<string, string> = {
-  critical: "var(--accent-red-dim)",
-  high: "#ff884420",
-  medium: "var(--accent-yellow-dim)",
-  low: "var(--accent-green-dim)",
 };
 
 function RiskBadge({ level }: { level: string }) {
@@ -233,7 +218,7 @@ function DependencyRow({ dep }: { dep: DependencyRisk }) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
                   >
-                    {dep.cve_ids.map((cve, i) => (
+                    {dep.cve_ids.map((cve) => (
                       <motion.div
                         key={cve}
                         whileHover={{ scale: 1.05 }}

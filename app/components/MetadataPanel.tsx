@@ -3,36 +3,35 @@
 import React from "react";
 
 interface Props {
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 }
 
 export default function MetadataPanel({ metadata }: Props) {
   // Format a date string to a more readable format
-  const formatDate = (dateString: string) => {
-    if (!dateString) return "—";
+  const formatDate = (value: unknown) => {
+    if (typeof value !== "string" || !value) return "—";
     try {
-      const date = new Date(dateString);
+      const date = new Date(value);
       return date.toLocaleDateString("en-US", {
         year: "numeric",
         month: "short",
         day: "numeric"
       });
-    } catch (e) {
-      return dateString;
+    } catch {
+      return value;
     }
   };
 
   // Format number with commas
-  const formatNumber = (num: number) => {
-    if (num === undefined || num === null) return "—";
-    return num.toLocaleString();
+  const formatNumber = (value: unknown) => {
+    return typeof value === "number" ? value.toLocaleString() : "—";
   };
 
   // Key metadata to display
   const metadataItems = [
     { label: "Created", value: formatDate(metadata.created_at) },
     { label: "Updated", value: formatDate(metadata.updated_at) },
-    { label: "License", value: metadata.license || "—" },
+    { label: "License", value: typeof metadata.license === "string" ? metadata.license : "—" },
     { label: "Stars", value: formatNumber(metadata.stars) },
     { label: "Forks", value: formatNumber(metadata.forks) },
     { label: "Open Issues", value: formatNumber(metadata.open_issues) },
@@ -41,7 +40,9 @@ export default function MetadataPanel({ metadata }: Props) {
   ];
 
   // Format topics list
-  const topics: string[] = metadata.topics || [];
+  const topics = Array.isArray(metadata.topics)
+    ? metadata.topics.filter((topic): topic is string => typeof topic === "string")
+    : [];
 
   return (
     <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-5">

@@ -1,35 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Dashboard from "../components/Dashboard";
-import type { RepoReport } from "../components/Dashboard";
+import { useStoredReport } from "@/lib/useStoredReport";
 
 export default function Results() {
-  const [report, setReport] = useState<RepoReport | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { report, loading } = useStoredReport();
   const router = useRouter();
 
   useEffect(() => {
-    // Get report data from localStorage
-    try {
-      const storedReport = localStorage.getItem("repoIntelReport");
-      if (storedReport) {
-        const parsedReport = JSON.parse(storedReport);
-        setReport(parsedReport);
-      } else {
-        // No report found, redirect to home after a brief delay
-        setTimeout(() => {
-          router.push("/");
-        }, 1500);
-      }
-    } catch (error) {
-      console.error("Error loading report:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, [router]);
+    if (loading || report) return;
+    const redirect = window.setTimeout(() => router.push("/"), 1500);
+    return () => window.clearTimeout(redirect);
+  }, [loading, report, router]);
 
   return (
     <main className="min-h-screen flex flex-col">
@@ -63,23 +48,23 @@ export default function Results() {
           </div>
         ) : report ? (
           <div className="animate-fade-in">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h1 className="text-3xl font-bold">{report.repo_name}</h1>
+            <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <h1 className="break-words text-3xl font-bold">{report.repo_name}</h1>
                 <a 
                   href={report.repo_url} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[var(--text-muted)] hover:text-[var(--accent-blue)] text-sm font-mono transition-colors"
+                  className="break-all text-sm font-mono text-[var(--text-muted)] transition-colors hover:text-[var(--accent-blue)]"
                 >
                   {report.repo_url}
                 </a>
               </div>
               
-              <div className="flex items-center gap-2">
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
                 <Link 
                   href="/"
-                  className="btn btn-outline"
+                  className="btn btn-outline flex-1 whitespace-nowrap sm:flex-none"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -88,7 +73,7 @@ export default function Results() {
                 </Link>
                 
                 <button 
-                  className="btn btn-primary"
+                  className="btn btn-primary flex-1 whitespace-nowrap sm:flex-none"
                   onClick={() => window.print()}
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -105,9 +90,6 @@ export default function Results() {
                 <Link href="/results" className="nav-link nav-link-active">Overview</Link>
                 <Link href="/metrics/code-quality" className="nav-link">Code Quality</Link>
                 <Link href="/metrics/dependencies" className="nav-link">Dependencies</Link>
-                <Link href="/metrics/security" className="nav-link">Security</Link>
-                <Link href="/metrics/community" className="nav-link">Community</Link>
-                <Link href="/metrics/documentation" className="nav-link">Documentation</Link>
               </div>
             </div>
             

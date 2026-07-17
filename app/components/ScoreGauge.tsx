@@ -11,11 +11,7 @@ interface Props {
 export default function ScoreGauge({ score, grade }: Props) {
   // For counting animation
   const count = useMotionValue(0);
-  const roundedCount = useTransform(count, (latest) => Math.round(latest));
   const [displayScore, setDisplayScore] = useState(0);
-  
-  // For arc animation
-  const [arcLength, setArcLength] = useState(0);
   
   // Color mapping based on grade
   const gradeColors: Record<string, string> = {
@@ -27,23 +23,11 @@ export default function ScoreGauge({ score, grade }: Props) {
   };
   
   const color = gradeColors[grade] || "#9ca3af";
-  
-  // Calculate arc path for the gauge
-  const calculateArcPath = (percentage: number) => {
-    const radius = 50;
-    const startAngle = -180;
-    const endAngle = startAngle + (percentage / 100 * 180);
-    
-    // Calculate start and end points
-    const startX = radius + radius * Math.cos(startAngle * Math.PI / 180);
-    const startY = radius + radius * Math.sin(startAngle * Math.PI / 180);
-    const endX = radius + radius * Math.cos(endAngle * Math.PI / 180);
-    const endY = radius + radius * Math.sin(endAngle * Math.PI / 180);
-    
-    // Create arc path
-    const largeArcFlag = percentage > 50 ? 1 : 0;
-    return `M ${startX} ${startY} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${endX} ${endY}`;
-  };
+  const strokeDashoffset = useTransform(
+    count,
+    [0, 100],
+    [251.2, 251.2 - (251.2 * score) / 100],
+  );
   
   // Animate score and arc on mount
   useEffect(() => {
@@ -52,7 +36,6 @@ export default function ScoreGauge({ score, grade }: Props) {
       ease: "easeOut",
       onUpdate: latest => {
         setDisplayScore(Math.round(latest));
-        setArcLength(latest);
       },
     });
     
@@ -97,11 +80,7 @@ export default function ScoreGauge({ score, grade }: Props) {
           style={{
             filter: `drop-shadow(0 0 4px ${color})`,
             strokeDasharray: 251.2,
-            strokeDashoffset: useTransform(
-              count,
-              [0, 100],
-              [251.2, 251.2 - (251.2 * score) / 100]
-            ),
+            strokeDashoffset,
           }}
         />
       </svg>

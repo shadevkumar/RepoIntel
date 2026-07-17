@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { parseGitHubRepository } from "@/lib/githubRepository";
 
 const steps = [
   "Fetching repository metadata",
@@ -41,28 +42,77 @@ const repoExamples = [
 ];
 
 const productNotes = [
-  "Built for fast repo review before interviews, handoffs, or adoption decisions.",
-  "Focuses on signals that matter: maintainability, dependency health, and activity.",
-  "Presents findings in a way that is easier to scan than raw repository metadata.",
+  "Built for the decision before the deep dive: adopt, review carefully, or walk away.",
+  "Combines maintainability signals with dependency and supply-chain risk in one verdict.",
+  "Turns repository metadata into ranked actions instead of another wall of metrics.",
 ];
+
+interface AnalysisError {
+  title: string;
+  message: string;
+  hint: string;
+}
+
+function getAnalysisError(status: number, detail?: string): AnalysisError {
+  if (status === 404) {
+    return {
+      title: "Repository not accessible",
+      message: detail || "GitHub could not find that public repository.",
+      hint: "Check the owner and repository name, and confirm the repository is public.",
+    };
+  }
+  if (status === 429) {
+    return {
+      title: "GitHub limit reached",
+      message: detail || "GitHub temporarily limited API requests.",
+      hint: "Wait a few minutes or configure a valid GitHub token in the backend.",
+    };
+  }
+  if (status >= 500) {
+    return {
+      title: "Analysis service needs attention",
+      message: detail || `The backend returned an error (${status}).`,
+      hint: "Confirm the FastAPI and Hun services are running, then retry.",
+    };
+  }
+  return {
+    title: "Analysis could not start",
+    message: detail || `The request failed (${status}).`,
+    hint: "Review the repository input and try again.",
+  };
+}
 
 export default function Home() {
   const [repo, setRepo] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AnalysisError | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
+  const requestController = useRef<AbortController | null>(null);
   const router = useRouter();
+  const parsedRepository = parseGitHubRepository(repo);
+
+  useEffect(() => {
+    return () => requestController.current?.abort();
+  }, []);
 
   const analyzeRepo = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!repo.trim() || !repo.includes("github.com/")) {
-      setError("Please enter a valid GitHub repository URL.");
+    const repository = parseGitHubRepository(repo);
+    if (!repository) {
+      setError({
+        title: "Enter a GitHub repository",
+        message: "Use a full GitHub URL or owner/repository shorthand.",
+        hint: "Example: https://github.com/vercel/next.js or vercel/next.js",
+      });
       return;
     }
 
+    setRepo(repository.url);
     setLoading(true);
     setError(null);
     setCurrentStep(0);
+    const controller = new AbortController();
+    requestController.current = controller;
 
     const stepInterval = setInterval(() => {
       setCurrentStep((prev) => Math.min(prev + 1, 6));
@@ -73,12 +123,15 @@ export default function Home() {
       const res = await fetch(`${apiUrl}/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ repo_url: repo }),
+        body: JSON.stringify({ repo_url: repository.url }),
+        signal: controller.signal,
       });
 
       if (!res.ok) {
         const errData = await res.json().catch(() => null);
-        throw new Error(errData?.detail || `Analysis failed (${res.status})`);
+        setError(getAnalysisError(res.status, errData?.detail));
+        setLoading(false);
+        return;
       }
 
       const data = await res.json();
@@ -90,15 +143,27 @@ export default function Home() {
         router.push("/results");
       }, 500);
     } catch (err: unknown) {
-      clearInterval(stepInterval);
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Something went wrong while analyzing the repository.";
-      setError(message);
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError({
+          title: "Analysis cancelled",
+          message: "The repository request was stopped.",
+          hint: "Your input is still here when you are ready to retry.",
+        });
+      } else {
+        setError({
+          title: "Backend unavailable",
+          message: "RepoIntel could not reach the FastAPI analysis service.",
+          hint: "Check that Hun is running the backend on port 8000, then retry.",
+        });
+      }
       setLoading(false);
+    } finally {
+      clearInterval(stepInterval);
+      requestController.current = null;
     }
   };
+
+  const cancelAnalysis = () => requestController.current?.abort();
 
   return (
     <main className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
@@ -153,9 +218,14 @@ export default function Home() {
                     placeholder="Paste a GitHub repository URL"
                     className="h-14 flex-1 rounded-[22px] border-0 bg-transparent px-5 py-0 text-base text-white placeholder:text-[var(--text-muted)] focus-visible:ring-0 md:text-base"
                     value={repo}
-                    onChange={(e) => setRepo(e.target.value)}
+                    onChange={(e) => {
+                      setRepo(e.target.value);
+                      if (error) setError(null);
+                    }}
                     disabled={loading}
                     aria-label="GitHub repository URL"
+                    aria-invalid={Boolean(repo && !parsedRepository)}
+                    aria-describedby="repository-input-help"
                   />
                   <Button
                     type="submit"
@@ -165,6 +235,18 @@ export default function Home() {
                     {loading ? "Analyzing..." : "Analyze repository"}
                   </Button>
                 </div>
+              </div>
+
+              <div
+                id="repository-input-help"
+                className="mt-3 flex min-h-5 flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--text-muted)]"
+              >
+                <span>Public repositories · full URL or owner/repository</span>
+                {parsedRepository && !loading ? (
+                  <span className="font-mono text-[var(--accent-blue)]">
+                    Ready: {parsedRepository.slug}
+                  </span>
+                ) : null}
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
@@ -190,11 +272,37 @@ export default function Home() {
                 })}
               </div>
 
-              {error && (
-                <div className="mt-5 rounded-2xl border border-[var(--accent-red)]/30 bg-[var(--accent-red-dim)] px-4 py-3 text-sm text-[var(--accent-red)]">
-                  {error}
+              {loading ? (
+                <div
+                  className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-[var(--accent-blue)]/25 bg-[var(--accent-blue-dim)] px-4 py-3"
+                  aria-live="polite"
+                >
+                  <div>
+                    <div className="text-sm font-medium text-white">{steps[currentStep]}</div>
+                    <div className="mt-1 text-xs text-[var(--text-secondary)]">
+                      Analysis may take a minute for larger repositories.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={cancelAnalysis}
+                    className="rounded-full border border-white/12 px-3 py-1.5 text-xs text-[var(--text-secondary)] transition hover:border-white/25 hover:text-white"
+                  >
+                    Cancel
+                  </button>
                 </div>
-              )}
+              ) : null}
+
+              {error ? (
+                <div
+                  className="mt-5 rounded-2xl border border-[var(--accent-red)]/30 bg-[var(--accent-red-dim)] px-4 py-4"
+                  role="alert"
+                >
+                  <div className="text-sm font-semibold text-[var(--accent-red)]">{error.title}</div>
+                  <div className="mt-1 text-sm text-[var(--text-primary)]">{error.message}</div>
+                  <div className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">{error.hint}</div>
+                </div>
+              ) : null}
             </form>
 
             <div className="mt-12 grid gap-6 border-t border-white/8 pt-8 sm:grid-cols-3">

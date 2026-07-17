@@ -3,33 +3,18 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import type { RepoReport, DependencyRiskReport, DependencyRisk } from "../../components/Dashboard";
+import { useStoredReport } from "@/lib/useStoredReport";
 
 export default function DependenciesMetrics() {
-  const [report, setReport] = useState<RepoReport | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { report, loading } = useStoredReport();
   const [activeTab, setActiveTab] = useState<"all" | "critical" | "high" | "medium" | "low">("all");
   const router = useRouter();
 
   useEffect(() => {
-    // Get report data from localStorage
-    try {
-      const storedReport = localStorage.getItem("repoIntelReport");
-      if (storedReport) {
-        const parsedReport = JSON.parse(storedReport);
-        setReport(parsedReport);
-      } else {
-        // No report found, redirect to home after a brief delay
-        setTimeout(() => {
-          router.push("/");
-        }, 1500);
-      }
-    } catch (error) {
-      console.error("Error loading report:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, [router]);
+    if (loading || report) return;
+    const redirect = window.setTimeout(() => router.push("/"), 1500);
+    return () => window.clearTimeout(redirect);
+  }, [loading, report, router]);
 
   const dependencyData = report?.dependency_risk;
 

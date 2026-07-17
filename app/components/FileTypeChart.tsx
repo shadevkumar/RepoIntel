@@ -13,7 +13,7 @@ export default function FileTypeChart({ fileTypes }: Props) {
     .slice(0, 10); // Show top 10 file types
   
   // Calculate total files for percentages
-  const totalFiles = entries.reduce((sum, [_, count]) => sum + count, 0);
+  const totalFiles = entries.reduce((sum, [, count]) => sum + count, 0);
   
   // Color palette for different file types
   const colorMap: Record<string, string> = {

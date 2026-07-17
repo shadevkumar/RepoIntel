@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { CategoryScore } from "./Dashboard";
 
@@ -65,8 +65,7 @@ export default function RadarChart({ categories }: Props) {
 
   // SVG path for animation
   const polygonPoints = createPolygonPoints(categoryValues);
-  const [pathLength, setPathLength] = useState(0);
-  
+
   // For animating the polygon
   const [animationComplete, setAnimationComplete] = useState(false);
   
