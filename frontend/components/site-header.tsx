@@ -9,7 +9,7 @@ export function SiteHeader() {
         <BrandMark />
         <nav className="site-nav" aria-label="Primary navigation">
           <a href="#product">Product</a>
-          <a href="#how-it-works">How it works</a>
+          <a href="#workflow">Workflow</a>
           <a
             href="https://github.com/shadevkumar/RepoIntel"
             target="_blank"
@@ -19,7 +19,7 @@ export function SiteHeader() {
           </a>
         </nav>
         <a className="header-action" href="#analyze">
-          Analyze repository <span aria-hidden="true">→</span>
+          Explore a repo <ArrowUpRight aria-hidden="true" size={17} />
         </a>
       </div>
     </header>

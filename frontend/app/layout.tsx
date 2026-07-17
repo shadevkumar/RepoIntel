@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/manrope";
+import "@fontsource/instrument-serif";
+import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/jetbrains-mono";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "RepoIntel — Understand what changed",
+    default: "RepoIntel — Your codebase, caught up",
     template: "%s — RepoIntel",
   },
   description:
-    "Evidence-backed GitHub repository understanding for engineers returning to or taking over work.",
+    "Turn live GitHub activity into the source-backed project brief your team needs before a handoff, stand-up, or return to the code.",
 };
 
 export default function RootLayout({

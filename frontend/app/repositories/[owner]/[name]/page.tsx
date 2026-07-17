@@ -23,23 +23,52 @@ export default async function RepositoryPage({ params }: RepositoryPageProps) {
   const repositoryUrl = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
 
   const result = await analyzeRepository(repositoryUrl)
-    .then((analysis) => ({ analysis, error: null }))
+    .then((analysis) => ({ analysis, error: null, status: null }))
     .catch((error: unknown) => ({
       analysis: null,
       error:
         error instanceof RepoIntelApiError
           ? error.message
           : "RepoIntel could not load this repository.",
+      status: error instanceof RepoIntelApiError ? error.status : 500,
     }));
 
   if (!result.analysis) {
+    const isRateLimited = result.status === 429;
+
     return (
       <main className="repository-error-page grid-surface">
         <div>
           <AlertMark />
-          <h1>Repository analysis failed.</h1>
-          <p>{result.error}</p>
-          <Link href="/">Try another repository</Link>
+          <section>
+            <span className="error-eyebrow">
+              {isRateLimited ? "GitHub request allowance" : "Analysis error"}
+            </span>
+            <h1>
+              {isRateLimited
+                ? "GitHub needs a minute."
+                : "This repository could not be read."}
+            </h1>
+            <p>{result.error}</p>
+            {isRateLimited ? (
+              <p className="rate-limit-note">
+                RepoIntel reads metadata, activity, contributors, languages, and
+                file structure. Without a token, those requests share
+                GitHub&apos;s anonymous hourly allowance for this machine. The
+                homepage no longer spends that allowance automatically.
+              </p>
+            ) : null}
+            <div className="error-actions">
+              <Link href="/">Try another repository</Link>
+              <a
+                href="https://github.com/settings/personal-access-tokens/new"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Create a read-only token
+              </a>
+            </div>
+          </section>
         </div>
       </main>
     );

@@ -1,4 +1,5 @@
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from typing import Any, TypeVar
 from urllib.parse import quote
 
@@ -131,8 +132,12 @@ class GitHubClient:
             and response.headers.get("x-ratelimit-remaining") == "0"
         )
         if is_rate_limited:
+            reset_at = self._format_rate_limit_reset(response.headers.get("x-ratelimit-reset"))
+            retry_guidance = f" Retry after {reset_at}." if reset_at else " Retry shortly."
             raise GitHubRateLimitError(
-                "GitHub API rate limit exceeded. Configure a GitHub token and retry."
+                "GitHub paused further requests from this server. Anonymous access "
+                "has a small hourly allowance; add REPOINTEL_GITHUB_TOKEN for "
+                f"reliable analysis.{retry_guidance}"
             )
         if response.is_error:
             raise GitHubUpstreamError(
@@ -157,3 +162,15 @@ class GitHubClient:
             return model.model_validate(payload)
         except ValidationError as error:
             raise GitHubUpstreamError("GitHub returned an unexpected response shape.") from error
+
+    @staticmethod
+    def _format_rate_limit_reset(value: str | None) -> str | None:
+        if value is None:
+            return None
+
+        try:
+            reset_at = datetime.fromtimestamp(int(value), tz=UTC)
+        except (OverflowError, TypeError, ValueError):
+            return None
+
+        return reset_at.strftime("%H:%M UTC")

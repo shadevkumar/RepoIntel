@@ -28,9 +28,20 @@ async def test_repository_maps_not_found_response() -> None:
 
 @pytest.mark.asyncio
 async def test_repository_maps_rate_limit_response() -> None:
-    github, http_client = _client_for(httpx.Response(403, headers={"x-ratelimit-remaining": "0"}))
+    github, http_client = _client_for(
+        httpx.Response(
+            403,
+            headers={
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": "1752759000",
+            },
+        )
+    )
     async with http_client:
-        with pytest.raises(GitHubRateLimitError):
+        with pytest.raises(
+            GitHubRateLimitError,
+            match=r"Anonymous access.*Retry after \d{2}:\d{2} UTC",
+        ):
             await github.repository(REFERENCE)
 
 

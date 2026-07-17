@@ -1,226 +1,147 @@
-import {
-  ArrowRight,
-  Braces,
-  Clock3,
-  GitBranch,
-  Link2,
-  ScanSearch,
-  Users,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-import { LiveProductPreview } from "@/components/live-product-preview";
+import { ProjectBriefPreview } from "@/components/project-brief-preview";
 import { RepositoryInput } from "@/components/repository-input";
 import { SiteHeader } from "@/components/site-header";
 
+const answers = [
+  [
+    "What changed?",
+    "The work that moved since your last look.",
+    "Commit history",
+  ],
+  [
+    "Where does it live?",
+    "The files, packages, and boundaries behind the change.",
+    "Repository map",
+  ],
+  ["Who knows it?", "The people closest to the work.", "Contributors"],
+  [
+    "What needs attention?",
+    "Open pull requests, issues, and risk signals.",
+    "Open work",
+  ],
+] as const;
+
+const moments = [
+  "Taking over a feature",
+  "Returning after time away",
+  "Joining an unfamiliar codebase",
+  "Walking into stand-up",
+] as const;
+
 export default function HomePage() {
+  const apiDocsUrl = `${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/docs`;
+
   return (
-    <main>
+    <main className="marketing-page">
       <SiteHeader />
 
-      <section className="hero grid-surface" id="analyze">
-        <div className="hero-copy">
-          <h1>Understand what changed before you touch the code.</h1>
+      <section className="editorial-hero" id="product">
+        <div className="hero-copy" id="analyze">
+          <h1>Your codebase, caught up.</h1>
           <p>
-            RepoIntel reads a GitHub repository and connects its structure,
-            recent work, ownership, and source evidence into one useful
-            engineering briefing.
+            RepoIntel turns live GitHub activity into the brief your team should
+            have had before the handoff.
           </p>
           <RepositoryInput />
-          <div className="hero-signals" aria-label="Product principles">
-            <article>
-              <Link2 aria-hidden="true" />
-              <div>
-                <strong>Evidence-backed</strong>
-                <span>Every claim links to its source.</span>
-              </div>
-            </article>
-            <article>
-              <Users aria-hidden="true" />
-              <div>
-                <strong>Owner-aware</strong>
-                <span>See who changed the work.</span>
-              </div>
-            </article>
-            <article>
-              <Clock3 aria-hidden="true" />
-              <div>
-                <strong>Engineer-first</strong>
-                <span>Context before dashboards.</span>
-              </div>
-            </article>
-          </div>
-        </div>
+          <small>Public repositories work without sign-in.</small>
 
-        <div className="hero-product" id="product">
-          <LiveProductPreview />
-        </div>
-      </section>
-
-      <section className="context-section section-shell" id="how-it-works">
-        <div className="section-intro">
-          <h2>From repository activity to project context.</h2>
-          <p>
-            RepoIntel connects the dots across code, history, and contributors
-            to produce a concise briefing you can verify.
-          </p>
-        </div>
-        <div
-          className="context-flow"
-          aria-label="How repository data becomes project context"
-        >
-          <article>
-            <Braces aria-hidden="true" />
-            <div>
-              <strong>Repository structure</strong>
-              <span>Files, directories, languages</span>
-            </div>
-          </article>
-          <span className="flow-operator" aria-hidden="true">
-            +
-          </span>
-          <article>
-            <GitBranch aria-hidden="true" />
-            <div>
-              <strong>Recent activity</strong>
-              <span>PRs, commits, issues</span>
-            </div>
-          </article>
-          <ArrowRight className="flow-operator" aria-hidden="true" />
-          <article>
-            <ScanSearch aria-hidden="true" />
-            <div>
-              <strong>Project context</strong>
-              <span>What changed and what matters</span>
-            </div>
-          </article>
-        </div>
-        <ol className="process-list">
-          <li>
-            <span>01</span>
-            <div>
-              <strong>Analyze</strong>
-              <p>
-                Enter a public GitHub repository. RepoIntel reads its code map
-                and activity.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span>02</span>
-            <div>
-              <strong>Connect</strong>
-              <p>
-                Structure is connected to commits, pull requests, issues, and
-                contributors.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span>03</span>
-            <div>
-              <strong>Re-enter</strong>
-              <p>
-                Get a briefing with direct links so you can verify context and
-                start safely.
-              </p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <section className="evidence-section section-shell">
-        <div className="evidence-copy">
-          <h2>Answers that show their work.</h2>
-          <p>
-            A summary without evidence is another opinion. RepoIntel keeps the
-            repository beside every conclusion, so engineers can inspect the
-            underlying work.
-          </p>
-          <a href="#analyze">
-            Analyze a repository <ArrowRight aria-hidden="true" size={16} />
-          </a>
-        </div>
-        <div
-          className="evidence-demo"
-          aria-label="Evidence relationship example"
-        >
-          <div className="evidence-change-list">
-            <span className="section-label">Changes</span>
-            <button className="active" type="button">
-              <GitBranch aria-hidden="true" size={15} />
-              <span>
-                <strong>Repository activity</strong>
-                <small>Recent changes grouped by source</small>
-              </span>
-            </button>
-            <button type="button">
-              <Braces aria-hidden="true" size={15} />
-              <span>
-                <strong>Architecture context</strong>
-                <small>Files and directories connected</small>
-              </span>
-            </button>
-          </div>
-          <div className="evidence-explanation">
-            <span className="section-label">What RepoIntel explains</span>
-            <h3>What changed, why it matters, and where to look next.</h3>
-            <dl>
-              <div>
-                <dt>What changed</dt>
-                <dd>
-                  Recent development activity, grouped into a readable
-                  engineering narrative.
-                </dd>
-              </div>
-              <div>
-                <dt>Where it lives</dt>
-                <dd>
-                  The repository areas and source files connected to the current
-                  snapshot.
-                </dd>
-              </div>
-            </dl>
-          </div>
-          <div className="evidence-sources">
-            <span className="section-label">Sources</span>
+          <div className="context-thread" aria-label="What RepoIntel connects">
             {[
-              ["Pull requests", "Decisions and review"],
-              ["Commits", "Implementation history"],
-              ["Issues", "Open work and blockers"],
-              ["Files", "Current architecture"],
-            ].map(([label, detail]) => (
+              ["Architecture", "01"],
+              ["Active work", "02"],
+              ["Owners", "03"],
+              ["Evidence", "04"],
+            ].map(([label, number]) => (
               <div key={label}>
-                <Link2 aria-hidden="true" size={14} />
-                <span>
-                  <strong>{label}</strong>
-                  <small>{detail}</small>
-                </span>
+                <span>{number}</span>
+                <strong>{label}</strong>
               </div>
             ))}
           </div>
         </div>
-      </section>
 
-      <section className="final-cta section-shell">
-        <div>
-          <h2>Return to the work with context.</h2>
-          <p>Start with any public GitHub repository. No account required.</p>
+        <div className="hero-product">
+          <ProjectBriefPreview />
         </div>
-        <a href="#analyze">
-          Analyze repository <ArrowRight aria-hidden="true" />
-        </a>
       </section>
 
-      <footer className="site-footer section-shell">
-        <span>RepoIntel</span>
-        <span>Evidence-backed repository understanding.</span>
-        <a
-          href="https://github.com/shadevkumar/RepoIntel"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Source on GitHub
-        </a>
+      <section className="clarity-band">
+        <h2>From activity to clarity.</h2>
+        <p>
+          Stop digging. Get the brief your team needs—automatically, from the
+          source.
+        </p>
+        <span aria-hidden="true">Repository → Brief → Decision</span>
+      </section>
+
+      <section className="answers-section" id="workflow">
+        <div className="section-index">02 / Four answers</div>
+        <h2>One repo. Four answers.</h2>
+        <div className="answer-columns">
+          {answers.map(([title, body, source], index) => (
+            <article key={title}>
+              <span>0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+              <a href="#analyze">
+                {source} <ArrowRight aria-hidden="true" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="moments-section">
+        <div className="moments-heading">
+          <div>
+            <div className="section-index">03 / Moments that matter</div>
+            <h2>Built for the moment context breaks.</h2>
+          </div>
+          <p>
+            RepoIntel rebuilds the missing context from the repository itself.
+          </p>
+        </div>
+        <ol className="moments-line">
+          {moments.map((moment, index) => (
+            <li key={moment}>
+              <span>0{index + 1}</span>
+              <strong>{moment}</strong>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="closing-section">
+        <div>
+          <div className="section-index">04 / Get the context</div>
+          <h2>Stop reconstructing the project from 37 tabs.</h2>
+        </div>
+        <aside>
+          <p>
+            Paste a repository. Leave with the map, the movement, the owners,
+            and the evidence.
+          </p>
+          <a href="#analyze">
+            Build the brief <ArrowRight aria-hidden="true" />
+          </a>
+        </aside>
+      </section>
+
+      <footer className="editorial-footer">
+        <span className="footer-wordmark">RepoIntel</span>
+        <nav aria-label="Footer navigation">
+          <a
+            href="https://github.com/shadevkumar/RepoIntel"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub <ArrowUpRight aria-hidden="true" />
+          </a>
+          <a href="#product">Product</a>
+          <a href={apiDocsUrl}>API</a>
+        </nav>
       </footer>
     </main>
   );

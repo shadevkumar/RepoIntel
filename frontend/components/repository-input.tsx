@@ -53,7 +53,7 @@ export function RepositoryInput({
           id={compact ? "repository-compact" : "repository"}
           autoComplete="url"
           spellCheck={false}
-          placeholder="https://github.com/vercel/next.js"
+          placeholder="github.com/owner/repository"
           value={value}
           onChange={(event) => setValue(event.target.value)}
           aria-invalid={Boolean(error)}
@@ -63,7 +63,10 @@ export function RepositoryInput({
               : undefined
           }
         />
-        <button type="submit">Analyze repository</button>
+        <button type="submit">
+          {compact ? "Build brief" : "Build my brief"}
+          <span aria-hidden="true">→</span>
+        </button>
       </div>
       {error ? (
         <p
