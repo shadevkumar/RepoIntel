@@ -918,12 +918,19 @@ a {
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 0;
 }
 
 .workspace-repository-band dl > div {
-  padding-left: 20px;
+  min-height: 60px;
+  padding: 0 28px;
   border-left: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+}
+
+.workspace-repository-band dl > div:last-child {
+  padding-right: 0;
 }
 
 .workspace-repository-band dd {
@@ -2562,12 +2569,17 @@ a {
   }
 
   .workspace-repository-band dl {
-    gap: 10px;
+    gap: 0;
     flex-wrap: wrap;
   }
 
   .workspace-repository-band dl > div {
-    padding-left: 10px;
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  .workspace-repository-band dl > div:last-child {
+    padding-right: 0;
   }
 
   .workspace-tabs {
