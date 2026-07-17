@@ -5,14 +5,15 @@ import {
   CheckCircle2,
   GitBranch,
   Layers3,
-  Route,
   Sparkles,
 } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { FeatureFlowDiagram } from "@/components/feature-flow-diagram";
 import { GitHubIcon } from "@/components/github-icon";
 import { RepositoryInput } from "@/components/repository-input";
 import { SectionNavigator } from "@/components/section-navigator";
+import { SystemArchitectureMap } from "@/components/system-architecture-map";
 import type { RepositoryAnalysis } from "@/lib/api/repository-analysis";
 import { formatRelativeTime } from "@/lib/format";
 
@@ -118,41 +119,45 @@ export function RepositoryWorkspace({
           <header className="understanding-section-heading">
             <div>
               <span className="section-number">02</span>
-              <h3>Architecture, by responsibility.</h3>
+              <h3>See the whole system, not just its folders.</h3>
             </div>
             <p>
-              Not a folder tree. These are the boundaries an engineer needs to
-              understand before changing the system.
+              Product surfaces, runtime services, shared packages, and the
+              evidence-backed connections between them.
             </p>
           </header>
 
-          <div className="architecture-layers">
-            {understanding.layers.map((layer, index) => (
-              <article key={layer.id}>
-                <div className="layer-index">
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <Layers3 aria-hidden="true" />
-                </div>
-                <div className="layer-copy">
-                  <h4>{layer.name}</h4>
-                  <p>{layer.responsibility}</p>
-                </div>
-                <div className="layer-modules">
-                  {layer.module_ids.slice(0, 7).map((moduleId) => {
-                    const area = moduleById.get(moduleId);
-                    return area ? (
-                      <a key={area.id} href={`#module-${area.id}`}>
-                        {area.name}
-                      </a>
-                    ) : null;
-                  })}
-                </div>
-                {index < understanding.layers.length - 1 ? (
-                  <ArrowDown className="layer-arrow" aria-hidden="true" />
-                ) : null}
-              </article>
-            ))}
-          </div>
+          {understanding.workspaces.length ? (
+            <SystemArchitectureMap analysis={analysis} />
+          ) : (
+            <div className="architecture-layers">
+              {understanding.layers.map((layer, index) => (
+                <article key={layer.id}>
+                  <div className="layer-index">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <Layers3 aria-hidden="true" />
+                  </div>
+                  <div className="layer-copy">
+                    <h4>{layer.name}</h4>
+                    <p>{layer.responsibility}</p>
+                  </div>
+                  <div className="layer-modules">
+                    {layer.module_ids.slice(0, 7).map((moduleId) => {
+                      const area = moduleById.get(moduleId);
+                      return area ? (
+                        <a key={area.id} href={`#module-${area.id}`}>
+                          {area.name}
+                        </a>
+                      ) : null;
+                    })}
+                  </div>
+                  {index < understanding.layers.length - 1 ? (
+                    <ArrowDown className="layer-arrow" aria-hidden="true" />
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="domains-section" id="domains">
@@ -198,40 +203,21 @@ export function RepositoryWorkspace({
           <header className="understanding-section-heading compact-heading">
             <div>
               <span className="section-number">04</span>
-              <h3>Critical paths through the code.</h3>
+              <h3>Follow a feature across every boundary.</h3>
             </div>
             <p>
-              Follow behavior across boundaries instead of opening isolated
-              files and guessing how they connect.
+              Client action, shared contract, server handler, and domain logic—
+              connected from matching source signals.
             </p>
           </header>
           {understanding.critical_flows.length ? (
-            <div className="flow-list">
+            <div className="feature-flow-list">
               {understanding.critical_flows.map((flow) => (
-                <article key={flow.id}>
-                  <header>
-                    <Route aria-hidden="true" />
-                    <div>
-                      <h4>{flow.name}</h4>
-                      <p>{flow.summary}</p>
-                    </div>
-                  </header>
-                  <ol>
-                    {flow.steps.map((step) => (
-                      <li key={`${flow.id}-${step.order}`}>
-                        <span>{String(step.order).padStart(2, "0")}</span>
-                        <div>
-                          <strong>{step.label}</strong>
-                          <p>{step.description}</p>
-                          <FileLink
-                            analysis={analysis}
-                            path={step.evidence_path}
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </article>
+                <FeatureFlowDiagram
+                  key={flow.id}
+                  analysis={analysis}
+                  flow={flow}
+                />
               ))}
             </div>
           ) : (

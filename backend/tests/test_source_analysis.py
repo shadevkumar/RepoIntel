@@ -70,3 +70,106 @@ def test_source_analysis_builds_layers_relationships_and_a_reading_path() -> Non
     assert result.relationships_found == 2
     assert result.critical_flows[0].summary == "Routes → Resume → Config"
     assert result.onboarding_tour[0].title == "Orient yourself"
+
+
+def test_source_selection_balances_turborepo_workspaces_and_keeps_large_entry_points() -> None:
+    tree = [
+        GitHubTreeItemDto(path=f"apps/web/src/components/card-{index}.tsx", type="blob", size=500)
+        for index in range(MAX_SOURCE_FILES + 20)
+    ]
+    tree.extend(
+        [
+            GitHubTreeItemDto(path="apps/web/package.json", type="blob", size=500),
+            GitHubTreeItemDto(
+                path="apps/web/src/routes/room.$roomCode.tsx",
+                type="blob",
+                size=250_000,
+            ),
+            GitHubTreeItemDto(path="apps/server/package.json", type="blob", size=500),
+            GitHubTreeItemDto(path="apps/server/src/index.ts", type="blob", size=40_000),
+            GitHubTreeItemDto(path="packages/game/package.json", type="blob", size=500),
+            GitHubTreeItemDto(path="packages/game/src/index.ts", type="blob", size=500),
+            GitHubTreeItemDto(path="packages/game/src/engine.ts", type="blob", size=500),
+        ]
+    )
+
+    selected = select_source_paths(tree)
+
+    assert "apps/web/src/routes/room.$roomCode.tsx" in selected
+    assert "apps/server/src/index.ts" in selected
+    assert "packages/game/src/engine.ts" in selected
+
+
+def test_turborepo_analysis_maps_apps_packages_and_runtime_feature_flows() -> None:
+    documents = [
+        SourceDocument(
+            path="apps/web/package.json",
+            content=(
+                '{"name":"web","dependencies":'
+                '{"@workspace/game":"workspace:*","socket.io-client":"^4"}}'
+            ),
+        ),
+        SourceDocument(
+            path="apps/server/package.json",
+            content=(
+                '{"name":"server","dependencies":'
+                '{"@workspace/game":"workspace:*","socket.io":"^4"}}'
+            ),
+        ),
+        SourceDocument(
+            path="packages/game/package.json",
+            content='{"name":"@workspace/game"}',
+        ),
+        SourceDocument(
+            path="apps/web/src/routes/room.$roomCode.tsx",
+            content=(
+                'import type { RoomSnapshot } from "@workspace/game"; '
+                'socket.emit("room:join", input, ack); '
+                'socket.emit("game:playCards", input, ack);'
+            ),
+        ),
+        SourceDocument(
+            path="apps/server/src/index.ts",
+            content=(
+                'import type { RoomSnapshot } from "@workspace/game"; '
+                'import { RoomManager } from "./room-manager"; '
+                'socket.on("room:join", handler); '
+                'socket.on("game:playCards", handler);'
+            ),
+        ),
+        SourceDocument(
+            path="apps/server/src/room-manager.ts",
+            content='import { playCards } from "@workspace/game";',
+        ),
+        SourceDocument(
+            path="packages/game/src/index.ts",
+            content='export { playCards } from "./engine";',
+        ),
+        SourceDocument(
+            path="packages/game/src/engine.ts", content="export function playCards() {}"
+        ),
+    ]
+
+    result = analyze_source(documents, repository_description="A realtime game.")
+
+    assert [(workspace.name, workspace.kind) for workspace in result.workspaces] == [
+        ("Web", "Application"),
+        ("Server", "Service"),
+        ("Game", "Shared package"),
+    ]
+    assert any(
+        connection.source_id == "workspace-apps-web"
+        and connection.target_id == "workspace-apps-server"
+        and connection.kind == "runtime"
+        for connection in result.connections
+    )
+    assert {flow.name for flow in result.critical_flows} == {
+        "Gameplay command flow",
+        "Room lifecycle flow",
+    }
+    assert all(len(flow.steps) >= 3 for flow in result.critical_flows)
+    assert any(
+        step.evidence_path == "apps/server/src/index.ts"
+        for flow in result.critical_flows
+        for step in flow.steps
+    )

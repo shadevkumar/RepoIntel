@@ -46,12 +46,13 @@ export function SectionNavigator() {
       return;
     }
 
-    activeLink.scrollIntoView({
+    navigation.scrollTo({
+      left:
+        activeLink.offsetLeft -
+        (navigation.clientWidth - activeLink.clientWidth) / 2,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth",
-      block: "nearest",
-      inline: "center",
     });
   }, [activeSection]);
 
@@ -182,13 +183,13 @@ export function SectionNavigator() {
       return;
     }
 
-    replaceSectionHash(sectionId);
+    if (window.location.hash !== `#${sectionId}`) {
+      replaceSectionHash(sectionId);
+    }
     setActiveSection(sectionId);
     pendingSection.current = sectionId;
     destination.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
+      behavior: "auto",
       block: "start",
     });
   }

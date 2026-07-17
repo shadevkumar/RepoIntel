@@ -87,6 +87,26 @@ const architectureModuleSchema = z.object({
   paths: z.array(z.string()),
   depends_on: z.array(z.string()),
   evidence_paths: z.array(z.string()),
+  workspace_id: z.string().nullable(),
+});
+
+const architectureWorkspaceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  path: z.string(),
+  kind: z.string(),
+  responsibility: z.string(),
+  technologies: z.array(z.string()),
+  depends_on: z.array(z.string()),
+  evidence_paths: z.array(z.string()),
+});
+
+const architectureConnectionSchema = z.object({
+  source_id: z.string(),
+  target_id: z.string(),
+  label: z.string(),
+  kind: z.string(),
+  evidence_paths: z.array(z.string()),
 });
 
 const architectureLayerSchema = z.object({
@@ -130,6 +150,8 @@ export const repositoryAnalysisSchema = z.object({
     purpose: z.string(),
     system_shape: z.string(),
     stack: z.array(z.string()),
+    workspaces: z.array(architectureWorkspaceSchema),
+    connections: z.array(architectureConnectionSchema),
     layers: z.array(architectureLayerSchema),
     modules: z.array(architectureModuleSchema),
     critical_flows: z.array(
@@ -143,9 +165,11 @@ export const repositoryAnalysisSchema = z.object({
             label: z.string(),
             description: z.string(),
             module_id: z.string().nullable(),
+            workspace_id: z.string().nullable(),
             evidence_path: z.string(),
           }),
         ),
+        signals: z.array(z.string()),
         evidence_paths: z.array(z.string()),
       }),
     ),

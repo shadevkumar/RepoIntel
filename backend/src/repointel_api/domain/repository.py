@@ -96,6 +96,26 @@ class ArchitectureModule(BaseModel):
     paths: list[str]
     depends_on: list[str]
     evidence_paths: list[str]
+    workspace_id: str | None = None
+
+
+class ArchitectureWorkspace(BaseModel):
+    id: str
+    name: str
+    path: str
+    kind: str
+    responsibility: str
+    technologies: list[str]
+    depends_on: list[str]
+    evidence_paths: list[str]
+
+
+class ArchitectureConnection(BaseModel):
+    source_id: str
+    target_id: str
+    label: str
+    kind: str
+    evidence_paths: list[str]
 
 
 class ArchitectureLayer(BaseModel):
@@ -111,6 +131,7 @@ class CriticalFlowStep(BaseModel):
     label: str
     description: str
     module_id: str | None
+    workspace_id: str | None = None
     evidence_path: str
 
 
@@ -119,6 +140,7 @@ class CriticalFlow(BaseModel):
     name: str
     summary: str
     steps: list[CriticalFlowStep]
+    signals: list[str] = Field(default_factory=list)
     evidence_paths: list[str]
 
 
@@ -134,6 +156,8 @@ class ProjectUnderstanding(BaseModel):
     purpose: str
     system_shape: str
     stack: list[str]
+    workspaces: list[ArchitectureWorkspace] = Field(default_factory=list)
+    connections: list[ArchitectureConnection] = Field(default_factory=list)
     layers: list[ArchitectureLayer]
     modules: list[ArchitectureModule]
     critical_flows: list[CriticalFlow]
