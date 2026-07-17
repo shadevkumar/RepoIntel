@@ -1515,11 +1515,18 @@ a {
 }
 
 .understanding-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   min-height: 56px;
+  margin-inline: -40px;
+  padding-inline: 40px;
   display: flex;
   align-items: stretch;
   gap: 36px;
   border-bottom: 1px solid var(--rule-strong);
+  background: rgba(248, 246, 241, 0.96);
+  backdrop-filter: blur(12px);
 }
 
 .understanding-nav a {
@@ -1530,7 +1537,7 @@ a {
   font-weight: 580;
 }
 
-.understanding-nav a:first-child,
+.understanding-nav a.active,
 .understanding-nav a:hover {
   border-bottom-color: var(--orange);
   color: var(--orange);
@@ -1540,6 +1547,7 @@ a {
   min-height: 460px;
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.65fr);
+  scroll-margin-top: 76px;
   border-bottom: 1px solid var(--rule-strong);
 }
 
@@ -1659,7 +1667,7 @@ a {
 .domains-section,
 .flows-section,
 .start-section {
-  scroll-margin-top: 20px;
+  scroll-margin-top: 76px;
   border-bottom: 1px solid var(--rule-strong);
 }
 
@@ -2659,8 +2667,15 @@ a {
   }
 
   .understanding-nav {
+    margin-inline: -16px;
+    padding-inline: 16px;
     gap: 24px;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .understanding-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .understanding-nav a {

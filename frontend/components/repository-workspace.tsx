@@ -12,6 +12,7 @@ import {
 import { BrandMark } from "@/components/brand-mark";
 import { GitHubIcon } from "@/components/github-icon";
 import { RepositoryInput } from "@/components/repository-input";
+import { SectionNavigator } from "@/components/section-navigator";
 import type { RepositoryAnalysis } from "@/lib/api/repository-analysis";
 import { formatRelativeTime } from "@/lib/format";
 
@@ -71,12 +72,7 @@ export function RepositoryWorkspace({
           </dl>
         </div>
 
-        <nav className="understanding-nav" aria-label="Project understanding">
-          <a href="#overview">Overview</a>
-          <a href="#architecture">Architecture</a>
-          <a href="#flows">Critical flows</a>
-          <a href="#start-here">Start here</a>
-        </nav>
+        <SectionNavigator />
 
         <section className="understanding-hero" id="overview">
           <div>
@@ -159,7 +155,7 @@ export function RepositoryWorkspace({
           </div>
         </section>
 
-        <section className="domains-section">
+        <section className="domains-section" id="domains">
           <header className="understanding-section-heading compact-heading">
             <div>
               <span className="section-number">03</span>
