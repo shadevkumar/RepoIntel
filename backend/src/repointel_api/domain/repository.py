@@ -1,0 +1,128 @@
+from datetime import datetime
+from enum import StrEnum
+
+from pydantic import BaseModel, Field, HttpUrl
+
+
+class EvidenceKind(StrEnum):
+    REPOSITORY = "repository"
+    COMMIT = "commit"
+    PULL_REQUEST = "pull_request"
+    ISSUE = "issue"
+    CONTRIBUTOR = "contributor"
+    FILE = "file"
+
+
+class AnalyzeRepositoryRequest(BaseModel):
+    repository_url: str = Field(min_length=1, max_length=500)
+
+
+class RepositoryIdentity(BaseModel):
+    owner: str
+    name: str
+    full_name: str
+    url: HttpUrl
+    description: str | None
+    default_branch: str
+    primary_language: str | None
+    is_private: bool
+    stars: int = Field(ge=0)
+    forks: int = Field(ge=0)
+    open_issues: int = Field(ge=0)
+    license_name: str | None
+    topics: list[str]
+    last_pushed_at: datetime | None
+
+
+class RepositoryCommit(BaseModel):
+    sha: str
+    short_sha: str
+    message: str
+    author_name: str
+    authored_at: datetime | None
+    url: HttpUrl
+
+
+class RepositoryPullRequest(BaseModel):
+    number: int = Field(gt=0)
+    title: str
+    state: str
+    is_draft: bool
+    author_login: str
+    updated_at: datetime
+    merged_at: datetime | None
+    url: HttpUrl
+
+
+class RepositoryIssue(BaseModel):
+    number: int = Field(gt=0)
+    title: str
+    state: str
+    author_login: str
+    updated_at: datetime
+    closed_at: datetime | None
+    labels: list[str]
+    url: HttpUrl
+
+
+class RepositoryContributor(BaseModel):
+    login: str
+    contributions: int = Field(ge=0)
+    avatar_url: HttpUrl
+    profile_url: HttpUrl
+
+
+class LanguageUsage(BaseModel):
+    name: str
+    bytes: int = Field(ge=0)
+    percentage: float = Field(ge=0, le=100)
+
+
+class FileKind(StrEnum):
+    FILE = "file"
+    DIRECTORY = "directory"
+
+
+class RepositoryFileNode(BaseModel):
+    id: str
+    path: str
+    name: str
+    kind: FileKind
+    parent_id: str | None
+    size: int | None = Field(default=None, ge=0)
+    extension: str | None
+    github_url: HttpUrl
+
+
+class RepositoryStructure(BaseModel):
+    files: list[RepositoryFileNode]
+    file_count: int = Field(ge=0)
+    directory_count: int = Field(ge=0)
+    languages: list[LanguageUsage]
+    truncated: bool
+
+
+class EvidenceReference(BaseModel):
+    kind: EvidenceKind
+    label: str
+    url: HttpUrl
+
+
+class CatchUpBriefing(BaseModel):
+    headline: str
+    summary: str
+    highlights: list[str]
+    attention_items: list[str]
+    suggested_starting_points: list[str]
+    evidence: list[EvidenceReference]
+
+
+class RepositoryAnalysis(BaseModel):
+    generated_at: datetime
+    repository: RepositoryIdentity
+    commits: list[RepositoryCommit]
+    pull_requests: list[RepositoryPullRequest]
+    issues: list[RepositoryIssue]
+    contributors: list[RepositoryContributor]
+    structure: RepositoryStructure
+    briefing: CatchUpBriefing

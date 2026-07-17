@@ -1,0 +1,22 @@
+name: repointel
+
+services:
+  backend:
+    cmd: uv run uvicorn repointel_api.main:app --reload --host 127.0.0.1 --port "$PORT"
+    cwd: ./backend
+    port: 8000
+    ready: "Application startup complete."
+
+  frontend:
+    cmd: npm run dev -- --hostname 127.0.0.1 --port "$PORT"
+    cwd: ./frontend
+    port: 3000
+    ready: "Ready"
+    env:
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
+    depends_on:
+      - backend
+
+detect:
+  version: v2
+  profile: local
