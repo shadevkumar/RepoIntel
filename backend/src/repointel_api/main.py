@@ -14,6 +14,7 @@ from repointel_api.domain.errors import (
     RepositoryAnalysisError,
     RepositoryNotFoundError,
 )
+from repointel_api.services.ai.groq import GroqUnderstandingEnricher
 from repointel_api.services.github.client import GitHubClient
 from repointel_api.services.repository_analysis import RepositoryAnalysisService
 
@@ -23,8 +24,18 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     http_client = httpx.AsyncClient(timeout=httpx.Timeout(20.0))
     app.state.http_client = http_client
+    understanding_enricher = (
+        GroqUnderstandingEnricher(
+            http_client,
+            api_key=settings.groq_api_key.get_secret_value(),
+            model=settings.groq_model,
+        )
+        if settings.groq_api_key
+        else None
+    )
     app.state.repository_analysis_service = RepositoryAnalysisService(
         GitHubClient(http_client=http_client, token=settings.github_token),
+        understanding_enricher=understanding_enricher,
         cache_ttl_seconds=settings.analysis_cache_ttl_seconds,
         max_cache_entries=settings.analysis_cache_max_entries,
     )

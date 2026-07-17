@@ -6,20 +6,24 @@ import { SiteHeader } from "@/components/site-header";
 
 const answers = [
   [
-    "What changed?",
-    "The work that moved since your last look.",
-    "Commit history",
+    "What is this system?",
+    "The product purpose and the major boundaries that hold it together.",
+    "System shape",
   ],
   [
-    "Where does it live?",
-    "The files, packages, and boundaries behind the change.",
-    "Repository map",
+    "What owns what?",
+    "The functional areas, responsibilities, and source behind each claim.",
+    "Product domains",
   ],
-  ["Who knows it?", "The people closest to the work.", "Contributors"],
   [
-    "What needs attention?",
-    "Open pull requests, issues, and risk signals.",
-    "Open work",
+    "How does it flow?",
+    "The paths behavior takes across routes, domains, APIs, and providers.",
+    "Critical flows",
+  ],
+  [
+    "Where do I begin?",
+    "A guided reading path for taking over work without reading every file.",
+    "Start here",
   ],
 ] as const;
 
@@ -41,8 +45,8 @@ export default function HomePage() {
         <div className="hero-copy" id="analyze">
           <h1>Your codebase, caught up.</h1>
           <p>
-            RepoIntel turns live GitHub activity into the brief your team should
-            have had before the handoff.
+            RepoIntel turns repository source into the architecture map and
+            guided reading path your team should have had before the handoff.
           </p>
           <RepositoryInput />
           <small>Public repositories work without sign-in.</small>
@@ -50,9 +54,9 @@ export default function HomePage() {
           <div className="context-thread" aria-label="What RepoIntel connects">
             {[
               ["Architecture", "01"],
-              ["Active work", "02"],
-              ["Owners", "03"],
-              ["Evidence", "04"],
+              ["Domains", "02"],
+              ["Critical flows", "03"],
+              ["Start here", "04"],
             ].map(([label, number]) => (
               <div key={label}>
                 <span>{number}</span>
@@ -68,12 +72,12 @@ export default function HomePage() {
       </section>
 
       <section className="clarity-band">
-        <h2>From activity to clarity.</h2>
+        <h2>From source to clarity.</h2>
         <p>
-          Stop digging. Get the brief your team needs—automatically, from the
-          source.
+          Stop reconstructing the system from folder names. Get a source-backed
+          explanation of how the code actually fits together.
         </p>
-        <span aria-hidden="true">Repository → Brief → Decision</span>
+        <span aria-hidden="true">Repository → Map → Understanding</span>
       </section>
 
       <section className="answers-section" id="workflow">
@@ -120,11 +124,11 @@ export default function HomePage() {
         </div>
         <aside>
           <p>
-            Paste a repository. Leave with the map, the movement, the owners,
-            and the evidence.
+            Paste a repository. Leave with its architecture, product domains,
+            critical flows, and the evidence behind every claim.
           </p>
           <a href="#analyze">
-            Build the brief <ArrowRight aria-hidden="true" />
+            Understand a repository <ArrowRight aria-hidden="true" />
           </a>
         </aside>
       </section>

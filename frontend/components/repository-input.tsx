@@ -64,7 +64,7 @@ export function RepositoryInput({
           }
         />
         <button type="submit">
-          {compact ? "Build brief" : "Build my brief"}
+          {compact ? "Refresh" : "Understand repository"}
           <span aria-hidden="true">→</span>
         </button>
       </div>

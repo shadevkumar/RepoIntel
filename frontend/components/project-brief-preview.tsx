@@ -1,36 +1,30 @@
-import {
-  ArrowUpRight,
-  FileCode2,
-  GitCommitHorizontal,
-  Layers3,
-  Users,
-} from "lucide-react";
+import { ArrowUpRight, Compass, FileCode2, Layers3, Route } from "lucide-react";
 
 import { GitHubIcon } from "@/components/github-icon";
 
 const previewSections = [
   "Overview",
   "Architecture",
-  "Active work",
-  "Owners",
-  "Evidence",
+  "Domains",
+  "Critical flows",
+  "Start here",
 ];
 
 export function ProjectBriefPreview() {
   return (
     <article
       className="project-brief-preview"
-      aria-label="Example RepoIntel project brief"
+      aria-label="Example RepoIntel project understanding"
     >
       <header className="brief-preview-header">
-        <span>Project brief</span>
-        <h2>Project brief</h2>
+        <span>Source-backed understanding</span>
+        <h2>Project map</h2>
         <div>
           <GitHubIcon width={23} height={23} />
           <strong>vercel/next.js</strong>
         </div>
         <p>
-          Here&apos;s what moved, where it lives, and what needs your attention.
+          How the system is shaped, what each area owns, and where to begin.
         </p>
       </header>
 
@@ -48,16 +42,18 @@ export function ProjectBriefPreview() {
             <div className="preview-section-title">
               <div>
                 <h3>Architecture</h3>
-                <p>The systems and boundaries that shape the project.</p>
+                <p>
+                  The responsibilities and boundaries that shape the system.
+                </p>
               </div>
               <Layers3 aria-hidden="true" />
             </div>
             <div className="preview-map-lines" aria-hidden="true">
-              <span>app</span>
+              <span>Experience</span>
               <i />
-              <span>packages</span>
+              <span>Domains</span>
               <i />
-              <span>docs</span>
+              <span>Integrations</span>
             </div>
             <a
               href="https://github.com/vercel/next.js"
@@ -69,29 +65,29 @@ export function ProjectBriefPreview() {
           </section>
 
           <section className="preview-work-block">
-            <h3>Active work</h3>
-            <p>What changed recently and why it matters.</p>
+            <h3>Product domains</h3>
+            <p>What each functional area owns and how it connects.</p>
             <ul>
               <li>
-                <GitCommitHorizontal aria-hidden="true" />
-                <span>Routing and cache behavior</span>
+                <FileCode2 aria-hidden="true" />
+                <span>Routing and rendering</span>
                 <a
-                  href="https://github.com/vercel/next.js/commits/canary"
+                  href="https://github.com/vercel/next.js/tree/canary/packages/next/src"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  commits <ArrowUpRight aria-hidden="true" />
+                  source <ArrowUpRight aria-hidden="true" />
                 </a>
               </li>
               <li>
                 <FileCode2 aria-hidden="true" />
-                <span>App Router documentation</span>
+                <span>Compiler and build pipeline</span>
                 <a
-                  href="https://github.com/vercel/next.js/tree/canary/docs"
+                  href="https://github.com/vercel/next.js/tree/canary/packages/next-swc"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  docs <ArrowUpRight aria-hidden="true" />
+                  source <ArrowUpRight aria-hidden="true" />
                 </a>
               </li>
             </ul>
@@ -99,42 +95,39 @@ export function ProjectBriefPreview() {
 
           <section className="preview-people-block">
             <div>
-              <Users aria-hidden="true" />
+              <Route aria-hidden="true" />
               <span>
-                <h3>Owners</h3>
-                <p>The people closest to the work.</p>
+                <h3>Critical flow</h3>
+                <p>Request → route → render → response.</p>
               </span>
             </div>
-            <div
-              className="preview-avatars"
-              aria-label="Example contributor group"
-            >
-              <i>J</i>
-              <i>D</i>
-              <i>L</i>
-              <i>+</i>
+            <div className="preview-avatars" aria-label="Example flow steps">
+              <i>01</i>
+              <i>02</i>
+              <i>03</i>
             </div>
           </section>
 
           <section className="preview-evidence-block">
-            <h3>Evidence</h3>
-            <p>Primary sources so you can go deeper, fast.</p>
+            <h3>Start here</h3>
+            <p>A guided reading order for taking over the codebase.</p>
             <div>
               <a
-                href="https://github.com/vercel/next.js/pulls"
+                href="https://github.com/vercel/next.js/blob/canary/README.md"
                 target="_blank"
                 rel="noreferrer"
               >
-                Pull requests ↗
+                01 · Product orientation ↗
               </a>
               <a
-                href="https://github.com/vercel/next.js/commits/canary"
+                href="https://github.com/vercel/next.js/tree/canary/packages/next/src"
                 target="_blank"
                 rel="noreferrer"
               >
-                Commit timeline ↗
+                02 · Runtime entry points ↗
               </a>
             </div>
+            <Compass aria-hidden="true" />
           </section>
         </div>
       </div>

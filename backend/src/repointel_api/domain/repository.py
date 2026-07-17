@@ -83,6 +83,67 @@ class FileKind(StrEnum):
     DIRECTORY = "directory"
 
 
+class UnderstandingMethod(StrEnum):
+    SOURCE_GRAPH = "source_graph"
+    SOURCE_GRAPH_AND_AI = "source_graph_and_ai"
+
+
+class ArchitectureModule(BaseModel):
+    id: str
+    name: str
+    category: str
+    responsibility: str
+    paths: list[str]
+    depends_on: list[str]
+    evidence_paths: list[str]
+
+
+class ArchitectureLayer(BaseModel):
+    id: str
+    name: str
+    responsibility: str
+    module_ids: list[str]
+    evidence_paths: list[str]
+
+
+class CriticalFlowStep(BaseModel):
+    order: int = Field(ge=1)
+    label: str
+    description: str
+    module_id: str | None
+    evidence_path: str
+
+
+class CriticalFlow(BaseModel):
+    id: str
+    name: str
+    summary: str
+    steps: list[CriticalFlowStep]
+    evidence_paths: list[str]
+
+
+class OnboardingStep(BaseModel):
+    order: int = Field(ge=1)
+    title: str
+    reason: str
+    paths: list[str]
+
+
+class ProjectUnderstanding(BaseModel):
+    method: UnderstandingMethod
+    purpose: str
+    system_shape: str
+    stack: list[str]
+    layers: list[ArchitectureLayer]
+    modules: list[ArchitectureModule]
+    critical_flows: list[CriticalFlow]
+    entry_points: list[str]
+    onboarding_tour: list[OnboardingStep]
+    source_files_analyzed: int = Field(ge=0)
+    relationships_found: int = Field(ge=0)
+    limitations: list[str]
+
+
 class RepositoryFileNode(BaseModel):
     id: str
     path: str
@@ -126,3 +187,4 @@ class RepositoryAnalysis(BaseModel):
     contributors: list[RepositoryContributor]
     structure: RepositoryStructure
     briefing: CatchUpBriefing
+    understanding: ProjectUnderstanding

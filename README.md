@@ -1,6 +1,6 @@
 # RepoIntel
 
-RepoIntel builds an evidence-backed understanding of a GitHub repository: how the code is organized, what changed, who owns the work, and what an engineer should understand before taking over or returning to a feature.
+RepoIntel builds an evidence-backed understanding of a GitHub repository: the system shape, functional areas, dependency relationships, critical flows, and the order an engineer should read the code before taking over work.
 
 The repository is a local-first monorepo with two independently testable applications:
 
@@ -57,3 +57,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the request flow, code bo
 ## GitHub access
 
 Public repositories work without a token. To avoid GitHub's lower unauthenticated rate limit, copy `backend/.env.example` to `backend/.env` and set `REPOINTEL_GITHUB_TOKEN` to a fine-grained token with read-only access to public repository metadata. The token is only read by the FastAPI process and is never exposed to the browser.
+
+## Optional AI synthesis
+
+Set `GROQ_API_KEY` in `backend/.env` to refine the deterministic source graph into a clearer engineering narrative. The backend uses Groq structured output, validates every cited path against the inspected source sample, and falls back to the deterministic graph if the provider is unavailable or rate-limited. Source contents and AI credentials remain backend-only.

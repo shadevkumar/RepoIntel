@@ -79,6 +79,24 @@ const evidenceSchema = z.object({
   url: z.url(),
 });
 
+const architectureModuleSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  category: z.string(),
+  responsibility: z.string(),
+  paths: z.array(z.string()),
+  depends_on: z.array(z.string()),
+  evidence_paths: z.array(z.string()),
+});
+
+const architectureLayerSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  responsibility: z.string(),
+  module_ids: z.array(z.string()),
+  evidence_paths: z.array(z.string()),
+});
+
 export const repositoryAnalysisSchema = z.object({
   generated_at: z.string(),
   repository: repositorySchema,
@@ -106,6 +124,43 @@ export const repositoryAnalysisSchema = z.object({
     attention_items: z.array(z.string()),
     suggested_starting_points: z.array(z.string()),
     evidence: z.array(evidenceSchema),
+  }),
+  understanding: z.object({
+    method: z.enum(["source_graph", "source_graph_and_ai"]),
+    purpose: z.string(),
+    system_shape: z.string(),
+    stack: z.array(z.string()),
+    layers: z.array(architectureLayerSchema),
+    modules: z.array(architectureModuleSchema),
+    critical_flows: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        summary: z.string(),
+        steps: z.array(
+          z.object({
+            order: z.number().int().positive(),
+            label: z.string(),
+            description: z.string(),
+            module_id: z.string().nullable(),
+            evidence_path: z.string(),
+          }),
+        ),
+        evidence_paths: z.array(z.string()),
+      }),
+    ),
+    entry_points: z.array(z.string()),
+    onboarding_tour: z.array(
+      z.object({
+        order: z.number().int().positive(),
+        title: z.string(),
+        reason: z.string(),
+        paths: z.array(z.string()),
+      }),
+    ),
+    source_files_analyzed: z.number().int().nonnegative(),
+    relationships_found: z.number().int().nonnegative(),
+    limitations: z.array(z.string()),
   }),
 });
 

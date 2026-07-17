@@ -96,6 +96,45 @@ class GitHubClient:
             params={"recursive": "1"},
         )
 
+    async def source_file(
+        self,
+        reference: GitHubRepositoryReference,
+        branch: str,
+        path: str,
+    ) -> str | None:
+        """Read a text file through GitHub's raw content host.
+
+        Source sampling is intentionally best-effort: a single unreadable or removed
+        file must not prevent the rest of a repository from being understood.
+        """
+
+        encoded_path = quote(path, safe="/")
+        encoded_branch = quote(branch, safe="/")
+        url = (
+            "https://raw.githubusercontent.com/"
+            f"{reference.owner}/{reference.name}/{encoded_branch}/{encoded_path}"
+        )
+        headers = {
+            "Accept": "text/plain",
+            "User-Agent": self._headers["User-Agent"],
+        }
+        authorization = self._headers.get("Authorization")
+        if authorization:
+            headers["Authorization"] = authorization
+
+        try:
+            response = await self._http_client.get(url, headers=headers)
+        except httpx.HTTPError:
+            return None
+        if response.status_code in {httpx.codes.NOT_FOUND, httpx.codes.FORBIDDEN}:
+            return None
+        if response.is_error:
+            return None
+        try:
+            return response.content.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+
     async def _get(
         self,
         path: str,

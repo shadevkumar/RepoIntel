@@ -21,11 +21,18 @@ from repointel_api.domain.repository import (
     RepositoryPullRequest,
     RepositoryStructure,
 )
+from repointel_api.services.ai.groq import GroqUnderstandingEnricher
 from repointel_api.services.github.client import GitHubClient
 from repointel_api.services.github.dto import GitHubRepositoryDto, GitHubTreeDto
 from repointel_api.services.github.reference import (
     GitHubRepositoryReference,
     parse_github_repository,
+)
+from repointel_api.services.source_analysis import (
+    MAX_SOURCE_BYTES,
+    SourceDocument,
+    analyze_source,
+    select_source_paths,
 )
 
 _MAX_RETURNED_NODES = 1_000
@@ -52,10 +59,12 @@ class RepositoryAnalysisService:
         self,
         github: GitHubClient,
         *,
+        understanding_enricher: GroqUnderstandingEnricher | None = None,
         cache_ttl_seconds: int = 300,
         max_cache_entries: int = 128,
     ) -> None:
         self._github = github
+        self._understanding_enricher = understanding_enricher
         self._cache_ttl_seconds = cache_ttl_seconds
         self._max_cache_entries = max_cache_entries
         self._cache: dict[str, _CachedAnalysis] = {}
@@ -84,13 +93,14 @@ class RepositoryAnalysisService:
     ) -> RepositoryAnalysis:
         repository = await self._github.repository(reference)
 
-        commits, pull_requests, issues, contributors, languages, tree = await asyncio.gather(
-            self._github.commits(reference),
-            self._github.pull_requests(reference),
-            self._github.issues(reference),
-            self._github.contributors(reference),
+        languages, tree = await asyncio.gather(
             self._github.languages(reference),
             self._github.tree(reference, repository.default_branch),
+        )
+        source_documents = await self._read_source_documents(
+            reference,
+            repository.default_branch,
+            select_source_paths(tree.tree),
         )
 
         identity = RepositoryIdentity(
@@ -109,57 +119,20 @@ class RepositoryAnalysisService:
             topics=repository.topics,
             last_pushed_at=repository.pushed_at,
         )
-        commit_models = [
-            RepositoryCommit(
-                sha=item.sha,
-                short_sha=item.sha[:7],
-                message=item.commit.message.splitlines()[0],
-                author_name=item.author.login
-                if item.author
-                else item.commit.author.name
-                if item.commit.author
-                else "Unknown contributor",
-                authored_at=item.commit.author.date if item.commit.author else None,
-                url=item.html_url,
-            )
-            for item in commits
-        ]
-        pull_request_models = [
-            RepositoryPullRequest(
-                number=item.number,
-                title=item.title,
-                state=item.state,
-                is_draft=item.draft,
-                author_login=item.user.login,
-                updated_at=item.updated_at,
-                merged_at=item.merged_at,
-                url=item.html_url,
-            )
-            for item in pull_requests
-        ]
-        issue_models = [
-            RepositoryIssue(
-                number=item.number,
-                title=item.title,
-                state=item.state,
-                author_login=item.user.login,
-                updated_at=item.updated_at,
-                closed_at=item.closed_at,
-                labels=[label.name for label in item.labels],
-                url=item.html_url,
-            )
-            for item in issues
-        ]
-        contributor_models = [
-            RepositoryContributor(
-                login=item.login,
-                contributions=item.contributions,
-                avatar_url=item.avatar_url,
-                profile_url=item.html_url,
-            )
-            for item in contributors
-        ]
+        commit_models: list[RepositoryCommit] = []
+        pull_request_models: list[RepositoryPullRequest] = []
+        issue_models: list[RepositoryIssue] = []
+        contributor_models: list[RepositoryContributor] = []
         structure = _build_structure(repository, tree, languages)
+        understanding = analyze_source(
+            source_documents,
+            repository_description=repository.description,
+        )
+        if self._understanding_enricher is not None:
+            understanding = await self._understanding_enricher.enrich(
+                understanding,
+                source_documents,
+            )
         briefing = _build_briefing(
             identity,
             commit_models,
@@ -178,7 +151,36 @@ class RepositoryAnalysisService:
             contributors=contributor_models,
             structure=structure,
             briefing=briefing,
+            understanding=understanding,
         )
+
+    async def _read_source_documents(
+        self,
+        reference: GitHubRepositoryReference,
+        branch: str,
+        paths: list[str],
+    ) -> list[SourceDocument]:
+        semaphore = asyncio.Semaphore(12)
+
+        async def read(path: str) -> SourceDocument | None:
+            async with semaphore:
+                content = await self._github.source_file(reference, branch, path)
+            if content is None:
+                return None
+            return SourceDocument(path=path, content=content)
+
+        results = await asyncio.gather(*(read(path) for path in paths))
+        documents: list[SourceDocument] = []
+        total_bytes = 0
+        for document in results:
+            if document is None:
+                continue
+            byte_count = len(document.content.encode("utf-8"))
+            if total_bytes + byte_count > MAX_SOURCE_BYTES:
+                continue
+            documents.append(document)
+            total_bytes += byte_count
+        return documents
 
     def _get_cached(self, key: str) -> RepositoryAnalysis | None:
         cached = self._cache.get(key)
