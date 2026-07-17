@@ -1,16 +1,15 @@
 import {
-  ArrowDown,
   ArrowUpRight,
   Braces,
   CheckCircle2,
   GitBranch,
-  Layers3,
   Sparkles,
 } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { FeatureFlowDiagram } from "@/components/feature-flow-diagram";
 import { GitHubIcon } from "@/components/github-icon";
+import { ModuleArchitectureMap } from "@/components/module-architecture-map";
 import { RepositoryInput } from "@/components/repository-input";
 import { SectionNavigator } from "@/components/section-navigator";
 import { SystemArchitectureMap } from "@/components/system-architecture-map";
@@ -122,41 +121,16 @@ export function RepositoryWorkspace({
               <h3>See the whole system, not just its folders.</h3>
             </div>
             <p>
-              Product surfaces, runtime services, shared packages, and the
-              evidence-backed connections between them.
+              {understanding.workspaces.length
+                ? "Product surfaces, runtime services, shared packages, and the evidence-backed connections between them."
+                : "Experience, domain logic, integrations, and platform foundations connected by detected source dependencies."}
             </p>
           </header>
 
           {understanding.workspaces.length ? (
             <SystemArchitectureMap analysis={analysis} />
           ) : (
-            <div className="architecture-layers">
-              {understanding.layers.map((layer, index) => (
-                <article key={layer.id}>
-                  <div className="layer-index">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <Layers3 aria-hidden="true" />
-                  </div>
-                  <div className="layer-copy">
-                    <h4>{layer.name}</h4>
-                    <p>{layer.responsibility}</p>
-                  </div>
-                  <div className="layer-modules">
-                    {layer.module_ids.slice(0, 7).map((moduleId) => {
-                      const area = moduleById.get(moduleId);
-                      return area ? (
-                        <a key={area.id} href={`#module-${area.id}`}>
-                          {area.name}
-                        </a>
-                      ) : null;
-                    })}
-                  </div>
-                  {index < understanding.layers.length - 1 ? (
-                    <ArrowDown className="layer-arrow" aria-hidden="true" />
-                  ) : null}
-                </article>
-              ))}
-            </div>
+            <ModuleArchitectureMap analysis={analysis} />
           )}
         </section>
 

@@ -1988,6 +1988,173 @@ a {
   width: 11px;
 }
 
+.module-map {
+  margin: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.module-map-scroll {
+  padding: 22px 0 14px;
+  overflow-x: auto;
+  background:
+    linear-gradient(90deg, rgba(20, 19, 17, 0.032) 1px, transparent 1px) 0 0 /
+      36px 36px,
+    linear-gradient(rgba(20, 19, 17, 0.032) 1px, transparent 1px) 0 0 / 36px
+      36px;
+  scrollbar-width: thin;
+}
+
+.module-map-canvas {
+  width: 100%;
+  min-width: 960px;
+  height: auto;
+  display: block;
+}
+
+.module-map-column-label {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.module-map-node rect {
+  fill: color-mix(in srgb, var(--paper) 96%, white);
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  transition:
+    fill 160ms ease,
+    stroke 160ms ease;
+}
+
+.module-map-node.experience rect {
+  stroke: color-mix(in srgb, var(--blue) 52%, var(--rule));
+}
+
+.module-map-node.domain rect {
+  stroke: color-mix(in srgb, var(--green) 58%, var(--rule));
+}
+
+.module-map-node.integration rect {
+  fill: color-mix(in srgb, var(--orange) 5%, var(--paper));
+  stroke: color-mix(in srgb, var(--orange) 72%, var(--rule));
+}
+
+.module-map-node.platform rect {
+  stroke-dasharray: 3 3;
+}
+
+.module-map-canvas a:hover .module-map-node rect {
+  fill: white;
+  stroke-width: 2;
+}
+
+.module-map-node-category {
+  fill: var(--orange);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.module-map-node-name {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+}
+
+.module-map-node-path {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+}
+
+.module-map-edge {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+  opacity: 0.58;
+}
+
+#module-arrow path {
+  fill: var(--ink-soft);
+}
+
+.module-map-caption {
+  min-height: 52px;
+  padding: 0 18px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-strong);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.module-map-caption span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.module-map-caption span:last-child {
+  margin-left: auto;
+}
+
+.module-map-caption i {
+  width: 24px;
+  height: 1px;
+  display: block;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink-soft) 0 4px,
+    transparent 4px 7px
+  );
+}
+
+.module-map-layer-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.module-map-layer-summary article {
+  min-height: 125px;
+  padding: 20px 18px;
+  border-right: 1px solid var(--rule);
+}
+
+.module-map-layer-summary article:last-child {
+  border-right: 0;
+}
+
+.module-map-layer-summary span {
+  color: var(--orange);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.module-map-layer-summary strong {
+  margin-left: 8px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.module-map-layer-summary p {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
 .compact-heading {
   min-height: 170px;
 }
@@ -3215,6 +3382,35 @@ a {
 
   .system-map-connection-list li a {
     grid-column: 2 / -1;
+  }
+
+  .module-map-scroll {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .module-map-caption {
+    min-height: auto;
+    padding: 14px 0;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+
+  .module-map-caption span:last-child {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .module-map-layer-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .module-map-layer-summary article {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .module-map-layer-summary article:nth-child(2n) {
+    border-right: 0;
   }
 
   .domain-grid,

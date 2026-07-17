@@ -17,6 +17,9 @@ export function FeatureFlowDiagram({
       workspace,
     ]),
   );
+  const moduleById = new Map(
+    analysis.understanding.modules.map((module) => [module.id, module]),
+  );
 
   return (
     <article className="feature-flow-diagram">
@@ -50,6 +53,9 @@ export function FeatureFlowDiagram({
           const workspace = step.workspace_id
             ? workspaceById.get(step.workspace_id)
             : undefined;
+          const area = step.module_id
+            ? moduleById.get(step.module_id)
+            : undefined;
           return (
             <li key={`${flow.id}-${step.order}`}>
               <div className="flow-node">
@@ -59,7 +65,7 @@ export function FeatureFlowDiagram({
                 <span className="flow-node-boundary">
                   {workspace
                     ? `${workspace.kind} · ${workspace.name}`
-                    : "Source area"}
+                    : (area?.category ?? "Source area")}
                 </span>
                 <strong>{step.label}</strong>
                 <p>{step.description}</p>
