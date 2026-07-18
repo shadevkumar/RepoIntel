@@ -1,3 +1,5 @@
+"""Liveness and database-readiness probes for local orchestration."""
+
 from typing import Literal
 
 from fastapi import APIRouter
@@ -18,12 +20,16 @@ class ReadinessResponse(BaseModel):
     database: Literal["connected"]
 
 
-@router.get("/health", response_model=HealthResponse)
-async def health() -> HealthResponse:
+@router.get("/health")
+def health() -> HealthResponse:
+    """Report process liveness without depending on external services."""
+
     return HealthResponse(status="ok", service="repointel-api")
 
 
-@router.get("/ready", response_model=ReadinessResponse)
+@router.get("/ready")
 async def readiness(database: DatabaseDependency) -> ReadinessResponse:
+    """Report readiness only after PostgreSQL accepts a query."""
+
     await database.ping()
     return ReadinessResponse(status="ready", database="connected")

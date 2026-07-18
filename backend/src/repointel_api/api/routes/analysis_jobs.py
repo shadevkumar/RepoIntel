@@ -1,34 +1,52 @@
+"""Durable analysis-job query, retry, and progress-streaming endpoints."""
+
 import asyncio
 import json
 from collections.abc import AsyncIterator
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 
-from repointel_api.api.dependencies import AnalysisJobServiceDependency, DatabaseDependency
+from repointel_api.api.dependencies import (
+    AnalysisJobServiceDependency,
+    AnalysisJobStoreDependency,
+)
 from repointel_api.domain.jobs import TERMINAL_JOB_STATUSES, AnalysisJobStatus, AnalysisJobView
-from repointel_api.infrastructure.database.analysis_jobs import AnalysisJobStore
 
 router = APIRouter(prefix="/analysis-jobs", tags=["analysis jobs"])
 
 
-@router.post("/{job_id}/retry", response_model=AnalysisJobView)
+@router.post("/{job_id}/retry")
 async def retry_analysis_job(
     job_id: UUID,
     service: AnalysisJobServiceDependency,
 ) -> AnalysisJobView:
+    """Requeue a terminally failed job while preserving its durable identity."""
+
     job = await service.retry(job_id)
     if job is None:
-        raise HTTPException(status_code=409, detail="Only failed analysis jobs can be retried.")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only failed analysis jobs can be retried.",
+        )
     return AnalysisJobView.model_validate(job)
 
 
-@router.get("/{job_id}", response_model=AnalysisJobView)
-async def get_analysis_job(job_id: UUID, database: DatabaseDependency) -> AnalysisJobView:
-    job = await AnalysisJobStore(database).get_job(job_id)
+@router.get("/{job_id}")
+async def get_analysis_job(
+    job_id: UUID,
+    store: AnalysisJobStoreDependency,
+) -> AnalysisJobView:
+    """Return the latest PostgreSQL-backed state for one analysis job."""
+
+    job = await store.get_job(job_id)
     if job is None:
-        raise HTTPException(status_code=404, detail="Analysis job was not found.")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Analysis job was not found.",
+        )
     return AnalysisJobView.model_validate(job)
 
 
@@ -36,18 +54,23 @@ async def get_analysis_job(job_id: UUID, database: DatabaseDependency) -> Analys
 async def stream_analysis_job(
     job_id: UUID,
     request: Request,
-    database: DatabaseDependency,
-    last_event_id: str | None = Header(default=None),
+    store: AnalysisJobStoreDependency,
+    last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
 ) -> StreamingResponse:
-    if await AnalysisJobStore(database).get_job(job_id) is None:
-        raise HTTPException(status_code=404, detail="Analysis job was not found.")
+    """Stream changed job snapshots until completion or client disconnect."""
+
+    if await store.get_job(job_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Analysis job was not found.",
+        )
 
     async def events() -> AsyncIterator[str]:
         previous = last_event_id
         for _ in range(40):
             if await request.is_disconnected():
                 return
-            job = await AnalysisJobStore(database).get_job(job_id)
+            job = await store.get_job(job_id)
             if job is None:
                 return
             view = AnalysisJobView.model_validate(job)

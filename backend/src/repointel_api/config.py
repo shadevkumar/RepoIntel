@@ -17,7 +17,6 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "test", "production"] = "development"
     frontend_origin: HttpUrl = HttpUrl("http://localhost:3000")
-    github_token: str | None = None
     live_ai_enabled: bool = False
     gemini_api_key: SecretStr | None = Field(
         default=None,
@@ -50,16 +49,6 @@ class Settings(BaseSettings):
     repository_max_files: int = Field(default=50_000, ge=100, le=500_000)
     repository_max_bytes: int = Field(default=500_000_000, ge=1_000_000)
     source_file_max_bytes: int = Field(default=1_000_000, ge=10_000, le=10_000_000)
-    groq_api_key: SecretStr | None = Field(
-        default=None,
-        validation_alias=AliasChoices("GROQ_API_KEY", "REPOINTEL_GROQ_API_KEY"),
-    )
-    groq_model: str = Field(
-        default="openai/gpt-oss-20b",
-        validation_alias=AliasChoices("GROQ_MODEL", "REPOINTEL_GROQ_MODEL"),
-    )
-    analysis_cache_ttl_seconds: int = Field(default=300, ge=0, le=3600)
-    analysis_cache_max_entries: int = Field(default=128, ge=1, le=1000)
 
     @field_validator("migration_database_url", mode="before")
     @classmethod

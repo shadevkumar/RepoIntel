@@ -5,12 +5,9 @@ import httpx
 from sqlalchemy.exc import DBAPIError, OperationalError
 
 from repointel_api.domain.errors import (
-    GitHubRateLimitError,
-    GitHubUpstreamError,
     ModelGatewayConfigurationError,
     ModelGatewayResponseError,
     ModelGatewayTransientError,
-    RepositoryNotFoundError,
     RepositoryWorkspaceError,
 )
 
@@ -47,8 +44,6 @@ def classify_analysis_failure(error: Exception) -> ClassifiedFailure:
         error,
         (
             ModelGatewayTransientError,
-            GitHubRateLimitError,
-            GitHubUpstreamError,
             OperationalError,
             httpx.TransportError,
             ConnectionError,
@@ -68,9 +63,7 @@ def classify_analysis_failure(error: Exception) -> ClassifiedFailure:
             "The repository host was temporarily unreachable.",
         )
 
-    if isinstance(error, RepositoryNotFoundError):
-        message = "The repository was not found or is not publicly accessible."
-    elif isinstance(error, RepositoryWorkspaceError):
+    if isinstance(error, RepositoryWorkspaceError):
         message = "The repository could not be acquired within the configured safety limits."
     elif isinstance(error, ModelGatewayConfigurationError):
         message = "AI analysis is not configured for the worker."

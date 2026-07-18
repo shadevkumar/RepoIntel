@@ -1,3 +1,5 @@
+"""Versioned public router assembled from feature-focused route modules."""
+
 from fastapi import APIRouter
 
 from repointel_api.api.routes.analysis_jobs import router as analysis_jobs_router

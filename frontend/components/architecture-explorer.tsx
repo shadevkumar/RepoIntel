@@ -75,6 +75,9 @@ export function ArchitectureExplorer({
             {model.relationships.length} verified relationships.
           </desc>
           <defs>
+            <clipPath id="architecture-node-content-clip">
+              <rect x="16" y="10" width="198" height="86" />
+            </clipPath>
             <marker
               id="architecture-arrow"
               viewBox="0 0 10 10"
@@ -113,6 +116,7 @@ export function ArchitectureExplorer({
               const point = positions.get(entity.id);
               if (!point) return null;
               const selectedNode = effectiveSelectedId === entity.id;
+              const nameLines = nodeNameLines(entity.name);
               return (
                 <g
                   key={entity.id}
@@ -120,7 +124,7 @@ export function ArchitectureExplorer({
                   data-focused={
                     focus.entityIds.includes(entity.id) || undefined
                   }
-                  transform={`translate(${point.x - 115} ${point.y - 52})`}
+                  transform={nodeTransform(point)}
                   role="button"
                   tabIndex={0}
                   aria-label={`Inspect ${entity.name}`}
@@ -130,14 +134,38 @@ export function ArchitectureExplorer({
                       selectEntity(entity.id);
                   }}
                 >
+                  <title>{entity.name}</title>
                   <rect width="230" height="104" rx="2" />
-                  <text className="node-type" x="18" y="28">
+                  <text
+                    className="node-type"
+                    x="18"
+                    y="24"
+                    clipPath="url(#architecture-node-content-clip)"
+                  >
                     {truncate(entity.entity_type, 28)}
                   </text>
-                  <text className="node-name" x="18" y="61">
-                    {truncate(entity.name, 25)}
+                  <text
+                    className="node-name"
+                    x="18"
+                    y={nameLines.length === 1 ? 60 : 50}
+                    clipPath="url(#architecture-node-content-clip)"
+                  >
+                    {nameLines.map((line, index) => (
+                      <tspan
+                        key={`${index}:${line}`}
+                        x="18"
+                        dy={index === 0 ? 0 : 21}
+                      >
+                        {line}
+                      </tspan>
+                    ))}
                   </text>
-                  <text className="node-confidence" x="18" y="85">
+                  <text
+                    className="node-confidence"
+                    x="18"
+                    y="91"
+                    clipPath="url(#architecture-node-content-clip)"
+                  >
                     {Math.round(entity.confidence * 100)}% confidence
                   </text>
                 </g>
@@ -150,7 +178,7 @@ export function ArchitectureExplorer({
       {selected ? (
         <aside className="architecture-inspector" aria-live="polite">
           <span>{selected.entity_type}</span>
-          <h3>{selected.name}</h3>
+          <h3 title={selected.name}>{humanizeEntityName(selected.name)}</h3>
           <p>{selected.responsibility}</p>
           {selected.uncertainty ? (
             <small>Uncertainty: {selected.uncertainty}</small>
@@ -211,11 +239,52 @@ function edgePath(source: Point, target: Point): string {
   const centerY = 360;
   const controlX = (source.x + target.x + centerX) / 3;
   const controlY = (source.y + target.y + centerY) / 3;
-  return `M ${source.x} ${source.y} Q ${controlX} ${controlY} ${target.x} ${target.y}`;
+  return [
+    "M",
+    svgCoordinate(source.x),
+    svgCoordinate(source.y),
+    "Q",
+    svgCoordinate(controlX),
+    svgCoordinate(controlY),
+    svgCoordinate(target.x),
+    svgCoordinate(target.y),
+  ].join(" ");
+}
+
+function nodeTransform(point: Point): string {
+  return `translate(${svgCoordinate(point.x - 115)} ${svgCoordinate(point.y - 52)})`;
+}
+
+function svgCoordinate(value: number): string {
+  return value.toFixed(3);
 }
 
 function truncate(value: string, length: number): string {
   return value.length > length ? `${value.slice(0, length - 1)}…` : value;
+}
+
+function nodeNameLines(value: string): string[] {
+  const words = humanizeEntityName(value).split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+
+  for (const word of words) {
+    const current = lines.at(-1);
+    if (!current || current.length + word.length + 1 > 18) {
+      if (lines.length === 2) {
+        lines[1] = truncate(`${lines[1]} ${word}`, 19);
+        continue;
+      }
+      lines.push(truncate(word, 19));
+      continue;
+    }
+    lines[lines.length - 1] = `${current} ${word}`;
+  }
+
+  return lines.length ? lines : [truncate(value, 19)];
+}
+
+function humanizeEntityName(value: string): string {
+  return value.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
 }
 
 function sourceUrl(

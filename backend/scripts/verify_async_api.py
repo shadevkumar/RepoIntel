@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, func, select, update
 
+from repointel_api.api.dependencies import get_analysis_job_service
 from repointel_api.application.analysis_jobs import AnalysisJobService
 from repointel_api.domain.jobs import AnalysisJobStatus
 from repointel_api.infrastructure.database.analysis_jobs import AnalysisJobStore
@@ -29,9 +30,12 @@ async def verify() -> dict[str, object]:
     application = create_app()
     dispatcher = RecordingDispatcher()
     async with application.router.lifespan_context(application):
-        database = application.state.database
+        database = application.state.resources.database
         store = AnalysisJobStore(database)
-        application.state.analysis_job_service = AnalysisJobService(store, dispatcher)
+        application.dependency_overrides[get_analysis_job_service] = lambda: AnalysisJobService(
+            store,
+            dispatcher,
+        )
         transport = ASGITransport(app=application)
         try:
             async with database.session() as session:

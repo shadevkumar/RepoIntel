@@ -10,7 +10,6 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 import respx
-from fastapi.testclient import TestClient
 
 from repointel_api.api.dependencies import get_voice_conversation_adapter
 from repointel_api.application.voice.context import EphemeralVoiceContextStore
@@ -247,7 +246,10 @@ def test_spoken_projection_stops_at_a_sentence_boundary() -> None:
     )
 
 
-def test_voice_http_contract_and_custom_llm_authentication(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.asyncio
+async def test_voice_http_contract_and_custom_llm_authentication(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("REPOINTEL_VOICE_LLM_BEARER_TOKEN", "provider-shared-secret")
     get_settings.cache_clear()
 
@@ -260,26 +262,21 @@ def test_voice_http_contract_and_custom_llm_authentication(monkeypatch: pytest.M
     paths = application.openapi()["paths"]
     assert set(paths["/api/v1/voice/configuration"]) == {"get"}
     assert set(paths["/api/v1/voice/sessions"]) == {"post"}
-    assert set(paths["/api/v1/voice/chat/completions"]) == {"post"}
+    assert "/api/v1/voice/chat/completions" not in paths
+    assert "/v1/chat/completions" not in paths
 
-    client = TestClient(application, raise_server_exceptions=False)
-    unauthorized = client.post(
-        "/api/v1/voice/chat/completions", json=_request("x" * 48).model_dump(mode="json")
-    )
-    authorized = client.post(
-        "/api/v1/voice/chat/completions",
-        headers={"Authorization": "Bearer provider-shared-secret"},
-        json=_request("x" * 48).model_dump(mode="json"),
-    )
-    official_alias = client.post(
-        "/v1/chat/completions",
-        headers={"Authorization": "Bearer provider-shared-secret"},
-        json=_request("x" * 48).model_dump(mode="json"),
-    )
-    client.close()
+    transport = httpx.ASGITransport(app=application, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        unauthorized = await client.post(
+            "/v1/chat/completions", json=_request("x" * 48).model_dump(mode="json")
+        )
+        authorized = await client.post(
+            "/v1/chat/completions",
+            headers={"Authorization": "Bearer provider-shared-secret"},
+            json=_request("x" * 48).model_dump(mode="json"),
+        )
 
     assert unauthorized.status_code == 401
     assert authorized.status_code == 200
     assert authorized.text == "data: [DONE]\n\n"
-    assert official_alias.status_code == 200
     get_settings.cache_clear()

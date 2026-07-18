@@ -75,9 +75,9 @@ The content of a diagram is generated dynamically. Rendering, schemas, path vali
 | 5     | Generic architectural learning workspace | Repository-specific visual scenes render accessibly with evidence-backed edges                             | Dynamic architecture explorer, relationship evidence, flow traces, desktop and 390px browser QA, zero browser errors, frontend production build                                 | Codex | Complete    |
 | 6     | Conversational investigator              | Follow-up questions stream verified answers and synchronized visual actions                                | 57 tests; durable thread/message/response/event replay; idempotent UUID dispatch; bounded LangGraph; exact evidence/model-ID verification; refresh and mobile browser QA        | Codex | Complete    |
 | C1-C9 | Celery transport migration               | Celery is the sole bounded worker transport without changing intelligence, API, SSE, or frontend contracts | 50 tests; Ruff; MyPy; Alembic check; duplicate/stale/redelivery checks; Celery system probe; Hun 5/5; no paid calls; legacy transport fully removed                             | Codex | Complete    |
-| 7     | ElevenLabs voice delivery                | Private voice sessions produce the same intelligence without exposing secrets                              | Private session and custom-LLM contracts; 67 backend tests; live signed-session and tunneled custom-LLM smoke; synchronized durable events; bounded speech; frontend build       | Codex | Complete    |
-| 8     | Temporal project intelligence            | Snapshot comparisons explain verified architectural and feature-flow changes                               | Latest-commit refresh job; immutable commit checkout; verified model diff; timeline API/UI; 71 tests; live single-snapshot empty-state QA                                      | Codex | In progress |
-| 9     | Cleanup and hardening                    | Obsolete Groq/static paths are removed and fresh local setup passes every gate                             | Dead-code scan, full verification ladder, and setup smoke test                                                                                                                  | Codex | Pending     |
+| 7     | ElevenLabs voice delivery                | Private voice sessions produce the same intelligence without exposing secrets                              | Private session and custom-LLM contracts; 67 backend tests; live signed-session and tunneled custom-LLM smoke; synchronized durable events; bounded speech; frontend build      | Codex | Complete    |
+| 8     | Temporal project intelligence            | Snapshot comparisons explain verified architectural and feature-flow changes                               | Latest-commit refresh job; immutable commit checkout; verified model diff; timeline API/UI; 71 tests; live single-snapshot empty-state QA                                       | Codex | In progress |
+| 9     | Cleanup and hardening                    | Obsolete Groq/static paths are removed and fresh local setup passes every gate                             | FastAPI surface cleanup complete; remaining cross-layer dead-code scan, verification ladder, and setup smoke pending                                                            | Codex | In progress |
 
 ## Status
 
@@ -433,21 +433,31 @@ queued -> acquiring -> indexing -> investigating -> verifying -> persisting -> c
 
 ## 13. API evolution
 
-The current synchronous `POST /api/v1/repositories/analyze` endpoint will be replaced after the asynchronous path is verified.
+The synchronous `POST /api/v1/repositories/analyze` endpoint was removed after the durable
+Celery/LangGraph path and learning workspace were verified. Repository analysis now enters through
+one asynchronous contract.
 
-Planned local API surface:
+Current local API surface:
 
 | Method and path                                            | Purpose                                                                                |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `POST /api/v1/repositories`                                | Normalize a public repository, create or reuse its snapshot, enqueue baseline analysis |
-| `GET /api/v1/repositories/{repository_id}`                 | Repository identity and current analysis status                                        |
-| `GET /api/v1/repositories/{repository_id}/project-model`   | Latest verified project model                                                          |
-| `GET /api/v1/analysis-jobs/{job_id}`                       | Durable job state and progress                                                         |
-| `GET /api/v1/analysis-jobs/{job_id}/events`                | SSE progress stream                                                                    |
-| `POST /api/v1/repositories/{repository_id}/investigations` | Create a conversation thread                                                           |
+| `GET /api/v1/repositories/{repository_id}`                 | Return the normalized repository identity                                              |
+| `GET /api/v1/repositories/{repository_id}/analysis-job`    | Return the most recently created analysis job                                          |
+| `GET /api/v1/repositories/{repository_id}/project-model`   | Return the latest verified project model                                               |
+| `GET /api/v1/repositories/{repository_id}/timeline`        | List verified immutable snapshots                                                      |
+| `GET /api/v1/repositories/{repository_id}/changes`         | Compare two verified snapshots                                                         |
+| `POST /api/v1/repositories/{repository_id}/refresh`        | Enqueue analysis of the latest immutable commit                                        |
+| `GET /api/v1/analysis-jobs/{job_id}`                       | Return durable job state and progress                                                  |
+| `GET /api/v1/analysis-jobs/{job_id}/events`                | Stream durable job progress                                                            |
+| `POST /api/v1/analysis-jobs/{job_id}/retry`                | Explicitly retry a failed job                                                          |
+| `POST /api/v1/repositories/{repository_id}/investigations` | Create a persistent conversation thread                                                |
 | `POST /api/v1/investigations/{thread_id}/messages`         | Submit a question                                                                      |
-| `GET /api/v1/investigations/{thread_id}/events`            | Stream text, evidence, and visual actions                                              |
-| `POST /api/v1/voice/sessions`                              | Create an authenticated ElevenLabs session in the voice phase                          |
+| `GET /api/v1/investigations/{thread_id}`                   | Restore persistent conversation history                                                |
+| `GET /api/v1/investigations/{thread_id}/events`            | Replay and follow investigation events                                                 |
+| `GET /api/v1/voice/configuration`                          | Report voice availability without exposing credentials                                 |
+| `POST /api/v1/voice/sessions`                              | Create a private ElevenLabs session                                                    |
+| `POST /v1/chat/completions`                                | Authenticated ElevenLabs custom-LLM adapter; hidden from public OpenAPI                |
 
 API requirements:
 
@@ -536,18 +546,18 @@ RepoIntel owns:
 
 ElevenLabs calls are excluded from automated UI tests. Voice contract tests use mocked SDK responses, and live smoke tests require explicit opt-in.
 
-## 16. Migration from the current implementation
+## 16. Migration from the original implementation
 
 ### Preserve and adapt
 
 - GitHub repository reference parsing.
-- Typed GitHub transport and error mapping where compatible with local checkout acquisition.
+- Safe local repository checkout and classified workspace failures.
 - FastAPI error handling conventions.
 - Frontend repository input and route handling.
 - Existing typography, spacing, responsive design lessons, and evidence-link presentation.
 - Existing Ruff, MyPy, Pytest, ESLint, TypeScript, Prettier, and production-build gates.
 
-### Replace
+### Replaced
 
 - Synchronous `RepositoryAnalysisService` request execution.
 - Five-minute in-memory analysis cache.
@@ -557,7 +567,7 @@ ElevenLabs calls are excluded from automated UI tests. Voice contract tests use 
 - Bespoke diagram components whose topology is derived from fixed categories.
 - The current all-in-one frontend repository analysis contract.
 
-### Retire after verified replacement
+### Retired after verified replacement
 
 - `backend/src/repointel_api/services/ai/groq.py`.
 - The old deterministic narrative and hard-coded architecture inference in `source_analysis.py`.
@@ -565,7 +575,10 @@ ElevenLabs calls are excluded from automated UI tests. Voice contract tests use 
 - Old API and frontend schema fields with no equivalent product value.
 - Obsolete workspace and flow renderers after the generic visual scene passes responsive and accessibility checks.
 
-No old path is deleted before its replacement passes the relevant backend, frontend, browser, and repository evaluation gates.
+The durable Celery/LangGraph pipeline, generic visual scene, and repository-learning workspace now
+own these responsibilities. The retired backend services, tests, frontend contracts, renderers,
+styles, configuration fields, and environment examples were removed after those replacements passed
+the backend and frontend quality gates.
 
 ## 17. Implementation phases and gates
 
