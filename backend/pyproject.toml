@@ -4,9 +4,20 @@ version = "0.1.0"
 description = "Repository intelligence API for RepoIntel"
 requires-python = ">=3.12,<3.15"
 dependencies = [
+  "alembic>=1.18.5,<2",
+  "celery[redis]>=5.5,<6",
   "fastapi>=0.116,<1",
+  "google-genai>=1.0,<2",
   "httpx>=0.28,<1",
+  "langgraph>=1.0,<2",
+  "langgraph-checkpoint-postgres>=3.0,<4",
+  "pgvector>=0.4,<1",
+  "psycopg[binary]>=3.2,<4",
   "pydantic-settings>=2.10,<3",
+  "sqlalchemy[asyncio]>=2.0.51,<2.1",
+  "tree-sitter>=0.25,<0.26",
+  "tree-sitter-javascript>=0.25,<0.26",
+  "tree-sitter-typescript>=0.23,<0.24",
   "uvicorn[standard]>=0.35,<1",
 ]
 
@@ -30,6 +41,10 @@ packages = ["src/repointel_api"]
 addopts = "-q"
 asyncio_mode = "auto"
 testpaths = ["tests"]
+markers = [
+  "live_ai: calls a paid AI provider and requires --run-live-ai",
+  "live_voice: calls ElevenLabs and requires --run-live-voice",
+]
 
 [tool.ruff]
 line-length = 100
@@ -46,3 +61,7 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = "tests.*"
 disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "kombu.*"]
+ignore_missing_imports = true

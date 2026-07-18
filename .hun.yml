@@ -1,11 +1,34 @@
 name: repointel
 
 services:
+  postgres:
+    cmd: ./scripts/run-infra-service.sh postgres
+    ready: "database system is ready to accept connections"
+
+  redis:
+    cmd: ./scripts/run-infra-service.sh redis
+    ready: "Ready to accept connections"
+
   backend:
-    cmd: uv run uvicorn repointel_api.main:app --reload --host 127.0.0.1 --port "$PORT"
+    cmd: uv run alembic upgrade head && uv run uvicorn repointel_api.main:app --reload --timeout-graceful-shutdown 5 --host 127.0.0.1 --port "$PORT"
     cwd: ./backend
     port: 8000
     ready: "Application startup complete."
+    depends_on:
+      - postgres
+      - redis
+    restart: on_failure
+
+  worker:
+    cmd: uv run celery --app repointel_api.infrastructure.queue.celery_app:celery_app worker --loglevel INFO --queues system,analysis --concurrency "$REPOINTEL_WORKER_CONCURRENCY"
+    cwd: ./backend
+    ready: "ready."
+    env:
+      REPOINTEL_WORKER_CONCURRENCY: "1"
+    depends_on:
+      - postgres
+      - redis
+    restart: on_failure
 
   frontend:
     cmd: npm run dev -- --hostname 127.0.0.1 --port "$PORT"
@@ -16,7 +39,8 @@ services:
       NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
     depends_on:
       - backend
+    restart: on_failure
 
 detect:
   version: v2
-  profile: local
+  profile: hybrid

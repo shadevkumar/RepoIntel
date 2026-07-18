@@ -5,7 +5,7 @@ export default function RepositoryLoading() {
         <span className="analysis-loader-mark" aria-hidden="true" />
         <div>
           <h1>Building repository context…</h1>
-          <p>Reading structure, changes, ownership, and source evidence.</p>
+          <p>Loading the persisted investigation and verified source model.</p>
         </div>
       </div>
     </main>

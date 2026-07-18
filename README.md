@@ -2,10 +2,11 @@
 
 RepoIntel builds an evidence-backed understanding of a GitHub repository: the system shape, functional areas, dependency relationships, critical flows, and the order an engineer should read the code before taking over work.
 
-The repository is a local-first monorepo with two independently testable applications:
+The repository is a local-first monorepo with two independently testable applications and durable
+supporting infrastructure:
 
 - `frontend/` — Next.js 16, React 19, TypeScript, and Tailwind CSS.
-- `backend/` — FastAPI, Pydantic, HTTPX, and a typed repository-analysis domain.
+- `backend/` — FastAPI, LangGraph, Gemini, Celery, PostgreSQL, and a typed repository-intelligence domain.
 
 ## Local development
 
@@ -21,7 +22,8 @@ If the macOS app is installed but `hun` is not on your shell path, run:
 /Applications/hun.app/Contents/Resources/hun switch repointel
 ```
 
-Then open `http://127.0.0.1:3000`.
+Hun starts five services: Next.js, FastAPI, Celery, PostgreSQL, and Redis. Then open
+`http://127.0.0.1:3000`.
 
 To run the services manually, first start the backend:
 
@@ -58,6 +60,14 @@ See [`docs/architecture.md`](docs/architecture.md) for the request flow, code bo
 
 Public repositories work without a token. To avoid GitHub's lower unauthenticated rate limit, copy `backend/.env.example` to `backend/.env` and set `REPOINTEL_GITHUB_TOKEN` to a fine-grained token with read-only access to public repository metadata. The token is only read by the FastAPI process and is never exposed to the browser.
 
-## Optional AI synthesis
+## AI and voice configuration
 
-Set `GROQ_API_KEY` in `backend/.env` to refine the deterministic source graph into a clearer engineering narrative. The backend uses Groq structured output, validates every cited path against the inspected source sample, and falls back to the deterministic graph if the provider is unavailable or rate-limited. Source contents and AI credentials remain backend-only.
+Copy `backend/.env.example` to `backend/.env`, set `GEMINI_API_KEY`, and enable
+`REPOINTEL_LIVE_AI_ENABLED=true`. Gemini runs behind a provider-neutral structured gateway;
+LangGraph controls bounded repository tools and PostgreSQL checkpoints, and verification rejects
+unsupported source ranges or visual IDs before results reach the browser.
+
+ElevenLabs is an optional delivery layer for the same verified investigation workflow. Local voice
+testing requires the API key, private agent ID, custom-LLM bearer token, and a temporary HTTPS tunnel
+to FastAPI. See [`docs/elevenlabs-local-setup.md`](docs/elevenlabs-local-setup.md). Secrets remain in
+the backend and are never exposed to the browser.
