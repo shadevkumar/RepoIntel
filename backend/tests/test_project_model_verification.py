@@ -2,6 +2,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from repointel_api.domain.project_model import (
+    DiagramNode,
+    DiagramSpec,
     EvidenceReference,
     ProjectEntity,
     ProjectModelDraft,
@@ -61,6 +63,29 @@ def test_verifier_omits_unsupported_claims_and_invalid_relationship_endpoints(
             )
         ],
         flows=[],
+        architecture_diagrams=[
+            DiagramSpec(
+                id="system-view",
+                title="System architecture",
+                description="Verified service boundary.",
+                nodes=[
+                    DiagramNode(
+                        id="service-boundary",
+                        label="Service boundary",
+                        node_type="service",
+                        responsibility="Groups the verified service.",
+                        entity_ids=["service"],
+                    ),
+                    DiagramNode(
+                        id="unsupported-boundary",
+                        label="Unsupported boundary",
+                        node_type="unknown",
+                        responsibility="References a rejected entity.",
+                        entity_ids=["invented"],
+                    ),
+                ],
+            )
+        ],
     )
 
     result = ProjectModelVerifier(evidence).verify(
@@ -74,5 +99,6 @@ def test_verifier_omits_unsupported_claims_and_invalid_relationship_endpoints(
 
     assert [entity.id for entity in result.model.entities] == ["service"]
     assert result.model.relationships == []
+    assert [node.id for node in result.model.architecture_diagrams[0].nodes] == ["service-boundary"]
     assert result.rejected_claims >= 2
     assert result.model.verification_notes

@@ -53,6 +53,31 @@ const entitySchema = z.object({
   uncertainty: z.string().nullable(),
 });
 
+const diagramSpecSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  nodes: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      node_type: z.string(),
+      responsibility: z.string(),
+      entity_ids: z.array(z.string()),
+    }),
+  ),
+  edges: z.array(
+    z.object({
+      id: z.string(),
+      source_node_id: z.string(),
+      target_node_id: z.string(),
+      label: z.string(),
+      explanation: z.string(),
+      relationship_ids: z.array(z.string()),
+    }),
+  ),
+});
+
 export const projectModelSchema = z.object({
   snapshot_id: z.uuid(),
   schema_version: z.string(),
@@ -90,6 +115,7 @@ export const projectModelSchema = z.object({
       ),
     }),
   ),
+  architecture_diagrams: z.array(diagramSpecSchema),
   uncertainties: z.array(z.string()),
   verification_notes: z.array(z.string()),
   usage: z.array(
@@ -111,6 +137,7 @@ const submissionSchema = z.object({
 
 export type AnalysisJob = z.infer<typeof analysisJobSchema>;
 export type ProjectModel = z.infer<typeof projectModelSchema>;
+export type DiagramSpec = z.infer<typeof diagramSpecSchema>;
 export type RepositorySubmission = z.infer<typeof submissionSchema>;
 
 const projectTimelineSchema = z.object({
@@ -135,7 +162,11 @@ const projectModelComparisonSchema = z.object({
   changes: z.array(
     z.object({
       element_kind: z.enum(["entity", "relationship", "flow"]),
-      change_kind: z.enum(["added", "removed", "modified"]),
+      change_kind: z.enum([
+        "newly_represented",
+        "no_longer_represented",
+        "modified",
+      ]),
       element_id: z.string(),
       label: z.string(),
       changed_fields: z.array(z.string()),

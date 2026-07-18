@@ -391,18 +391,16 @@ boundary between HTTP request handling and Celery background execution.
 ## Explicitly deferred
 
 The user approved Repository Evidence Engine v2 on 2026-07-18. The following work remains deferred
-until that evidence foundation and the intervening intelligence phases pass their gates:
+until the intervening intelligence phases pass their gates:
 
 - React Flow or ELK integration
-- Excalidraw integration
-- The new `DiagramSpec`
 - Conversation-sidebar redesign
 - Temporal-question expansion
 - New product-intelligence agent nodes
 
 ### DiagramSpec to Excalidraw boundary
 
-Excalidraw is an output adapter, not an intelligence dependency. The future diagram pipeline is:
+Excalidraw is an output adapter, not an intelligence dependency. The diagram pipeline is:
 
 ```text
 Verified temporal knowledge
@@ -416,6 +414,18 @@ Gemini may choose the concepts and verified relationships that belong in `Diagra
 not emit Excalidraw element JSON, coordinates, dimensions, bindings, or renderer-specific IDs. This
 keeps the same verified diagram usable in the product canvas, Excalidraw, exports, and future
 renderers without making repository intelligence depend on one UI library.
+
+### DiagramSpec and Excalidraw adapter completed on 2026-07-18
+
+- Added a renderer-independent, evidence-backed `DiagramSpec` to the verified project model.
+- Gemini groups verified entities and relationships into high-level system boundaries without
+  emitting coordinates or Excalidraw element data.
+- Deterministic verification rejects diagram nodes and edges whose entity or relationship
+  references were not retained in the verified model.
+- Added separate System architecture, Code model, and Whiteboard views inside Architecture.
+- Added a lazy-loaded Excalidraw adapter that converts the selected verified `DiagramSpec` into an
+  editable/exportable scene only after the user opens the Whiteboard tab.
+- Added deterministic dependency-depth layout shared by the system view and Excalidraw adapter.
 
 ### Repository Evidence Engine v2 foundation completed on 2026-07-18
 

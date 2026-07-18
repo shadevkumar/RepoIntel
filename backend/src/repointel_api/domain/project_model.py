@@ -79,6 +79,43 @@ class ProjectFlow(BaseModel):
     confidence: float = Field(ge=0, le=1)
 
 
+class DiagramNode(BaseModel):
+    """One evidence-backed system boundary in a renderer-independent diagram."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,99}$")
+    label: str = Field(min_length=1, max_length=200)
+    node_type: str = Field(min_length=1, max_length=100)
+    responsibility: str = Field(min_length=1, max_length=2_000)
+    entity_ids: list[str] = Field(min_length=1)
+
+
+class DiagramEdge(BaseModel):
+    """A verified connection between two high-level diagram nodes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,99}$")
+    source_node_id: str
+    target_node_id: str
+    label: str = Field(min_length=1, max_length=200)
+    explanation: str = Field(min_length=1, max_length=2_000)
+    relationship_ids: list[str] = Field(min_length=1)
+
+
+class DiagramSpec(BaseModel):
+    """AI-selected architecture meaning with no renderer coordinates or element JSON."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,99}$")
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=2_000)
+    nodes: list[DiagramNode] = Field(min_length=1)
+    edges: list[DiagramEdge] = Field(default_factory=list)
+
+
 class ProjectModelDraft(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -86,6 +123,7 @@ class ProjectModelDraft(BaseModel):
     entities: list[ProjectEntity] = Field(default_factory=list)
     relationships: list[ProjectRelationship] = Field(default_factory=list)
     flows: list[ProjectFlow] = Field(default_factory=list)
+    architecture_diagrams: list[DiagramSpec] = Field(default_factory=list)
     uncertainties: list[str] = Field(default_factory=list)
 
 

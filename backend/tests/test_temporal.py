@@ -71,7 +71,7 @@ def test_project_model_comparison_reports_only_verified_structural_changes() -> 
     assert comparison.repository_id == repository_id
     assert [(change.element_id, change.change_kind) for change in comparison.changes] == [
         ("api", ProjectChangeKind.MODIFIED),
-        ("worker", ProjectChangeKind.ADDED),
+        ("worker", ProjectChangeKind.NEWLY_REPRESENTED),
     ]
     assert comparison.changes[0].changed_fields == ["responsibility"]
 
@@ -89,3 +89,40 @@ def test_identical_verified_models_produce_no_temporal_claims() -> None:
     )
 
     assert comparison.changes == []
+
+
+def test_regenerated_entity_id_is_matched_by_unique_normalized_name() -> None:
+    base = _model(responsibility="Creates signed voice sessions.", include_worker=False)
+    target = base.model_copy(
+        update={
+            "snapshot_id": uuid4(),
+            "entities": [base.entities[0].model_copy(update={"id": "api-regenerated"})],
+        }
+    )
+
+    comparison = compare_project_models(
+        repository_id=uuid4(),
+        base_commit_sha="a" * 40,
+        base=base,
+        target_commit_sha="b" * 40,
+        target=target,
+    )
+
+    assert comparison.changes == []
+
+
+def test_model_omission_does_not_claim_source_deletion() -> None:
+    base = _model(responsibility="Accepts requests.", include_worker=True)
+    target = _model(responsibility="Accepts requests.", include_worker=False)
+
+    comparison = compare_project_models(
+        repository_id=uuid4(),
+        base_commit_sha="a" * 40,
+        base=base,
+        target_commit_sha="b" * 40,
+        target=target,
+    )
+
+    omission = comparison.changes[0]
+    assert omission.change_kind is ProjectChangeKind.NO_LONGER_REPRESENTED
+    assert "does not prove" in omission.explanation

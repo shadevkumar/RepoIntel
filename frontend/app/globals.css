@@ -171,7 +171,7 @@ a {
   font-size: clamp(82px, 7.45vw, 118px);
   font-weight: 400;
   line-height: 0.86;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
 }
 
 .hero-copy > p {
@@ -542,6 +542,10 @@ a {
 .project-model-nav a:hover {
   color: var(--orange);
 }
+.project-model-nav a[aria-current="location"] {
+  background: var(--ink);
+  color: white;
+}
 .project-model-intro {
   scroll-margin-top: 90px;
   max-width: none;
@@ -615,6 +619,157 @@ a {
 }
 .compact-model-heading h2 {
   font-size: clamp(38px, 4vw, 58px);
+}
+
+.architecture-workspace {
+  border: 1px solid var(--rule-strong);
+}
+.architecture-view-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+.architecture-view-tabs button {
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-weight: 680;
+}
+.architecture-view-tabs button svg {
+  width: 16px;
+}
+.architecture-view-tabs button[aria-selected="true"] {
+  background: var(--ink);
+  color: white;
+}
+.architecture-view-tabs button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.architecture-view-notice,
+.architecture-view-loading {
+  margin: 0;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.architecture-workspace .architecture-explorer {
+  border: 0;
+}
+.system-architecture-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  min-height: 650px;
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.system-architecture-canvas {
+  min-width: 0;
+  overflow: auto;
+}
+.system-architecture-canvas svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  min-height: 600px;
+}
+.system-architecture-edges path {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 1.5;
+}
+.system-architecture-edges marker path {
+  fill: var(--ink-faint);
+}
+.system-architecture-edges text {
+  fill: var(--ink-soft);
+  font: 11px var(--font-sans);
+  text-anchor: middle;
+}
+.system-architecture-nodes g {
+  cursor: pointer;
+  outline: none;
+}
+.system-architecture-nodes rect {
+  fill: var(--paper);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.system-architecture-nodes g:hover rect,
+.system-architecture-nodes g:focus rect,
+.system-architecture-nodes g.is-selected rect {
+  stroke: var(--orange);
+  stroke-width: 3;
+}
+.system-architecture-nodes text {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  pointer-events: none;
+}
+.system-architecture-nodes .system-node-type {
+  fill: var(--orange);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.system-architecture-nodes .system-node-label {
+  font-size: 18px;
+  font-weight: 700;
+}
+.system-architecture-nodes .system-node-count {
+  fill: var(--ink-faint);
+  font: 10px var(--font-mono);
+}
+.system-architecture-inspector {
+  padding: 36px;
+  border-left: 1px solid var(--rule-strong);
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+}
+.system-architecture-inspector > span {
+  color: var(--orange);
+  font: 11px var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.system-architecture-inspector h3 {
+  margin: 18px 0;
+  font: 500 40px/1 var(--font-display);
+}
+.system-architecture-inspector p {
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.system-architecture-inspector dl {
+  margin-top: 36px;
+  border-top: 1px solid var(--rule);
+}
+.system-architecture-inspector dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.system-architecture-inspector dt {
+  color: var(--ink-soft);
+}
+.system-architecture-inspector dd {
+  margin: 0;
+  font-weight: 700;
+}
+.excalidraw-whiteboard {
+  height: min(78vh, 820px);
+  min-height: 620px;
 }
 
 .architecture-explorer {
@@ -1302,9 +1457,19 @@ a {
   border-bottom: 1px solid var(--rule);
 }
 .timeline-commits span {
+  display: grid;
+  gap: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   font-weight: 700;
+}
+.timeline-commits span small {
+  color: var(--ink-faint);
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 .timeline-commits i {
   height: 1px;
@@ -1334,13 +1499,46 @@ a {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.timeline-changes article > span[data-change="added"] {
+.timeline-changes article > span[data-change="newly_represented"] {
   border-color: #7bb58a;
   color: #276a39;
 }
-.timeline-changes article > span[data-change="removed"] {
+.timeline-changes article > span[data-change="no_longer_represented"] {
   border-color: #d28b83;
   color: var(--danger);
+}
+.timeline-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 26px 8px;
+}
+.timeline-summary span {
+  padding: 6px 9px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 10px;
+  font-weight: 700;
+}
+.timeline-context {
+  margin: 0;
+  padding: 4px 26px 16px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.project-timeline .timeline-show-all {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+}
+.project-timeline .timeline-show-all:hover {
+  color: var(--orange-dark);
 }
 .timeline-changes strong {
   font-size: 13px;
@@ -1382,6 +1580,24 @@ a {
   }
   .timeline-changes article > small {
     display: none;
+  }
+  .architecture-view-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .architecture-view-tabs button {
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .system-architecture-view {
+    grid-template-columns: 1fr;
+  }
+  .system-architecture-inspector {
+    border-top: 1px solid var(--rule-strong);
+    border-left: 0;
+  }
+  .excalidraw-whiteboard {
+    min-height: 520px;
   }
 }
 @keyframes investigator-pulse {

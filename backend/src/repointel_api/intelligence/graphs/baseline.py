@@ -276,8 +276,13 @@ async def _synthesize(
             "relationship must cite exact path and line evidence or state explicit uncertainty. "
             "Flow steps require evidence. This is an architectural overview, not a file inventory: "
             "let the evidence determine how many systems, relationships, and flows are needed. "
-            "Keep summaries, responsibilities, and explanations concise. Include as many exact "
-            "evidence references as are needed to support each architectural conclusion."
+            "Also create a high-level architecture DiagramSpec by grouping only the verified "
+            "entities and relationships into repository-specific system boundaries. Diagram nodes "
+            "must reference their entity IDs and edges must reference their relationship IDs. "
+            "Do not emit coordinates, renderer IDs, or Excalidraw data. Add further diagrams only "
+            "when the evidence supports a materially different learning perspective. Keep "
+            "summaries, responsibilities, and explanations concise. Include as many exact evidence "
+            "references as are needed to support each architectural conclusion."
         ),
         evidence_payload={
             "discovery": state["discovery"].model_dump() if state["discovery"] else None,

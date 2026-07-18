@@ -3,6 +3,9 @@ from uuid import UUID
 
 from repointel_api.domain.evidence import RepositoryEvidenceIndex
 from repointel_api.domain.project_model import (
+    DiagramEdge,
+    DiagramNode,
+    DiagramSpec,
     EvidenceReference,
     ModelUsage,
     ProjectEntity,
@@ -78,8 +81,41 @@ class ProjectModelVerifier:
                 continue
             flows.append(flow.model_copy(update={"steps": steps}))
 
+        relationship_ids = {relationship.id for relationship in relationships}
+        architecture_diagrams: list[DiagramSpec] = []
+        for diagram in draft.architecture_diagrams:
+            nodes: list[DiagramNode] = []
+            for node in diagram.nodes:
+                if not set(node.entity_ids) <= entity_ids:
+                    notes.append(
+                        f"Omitted diagram node with missing entity: {diagram.id}:{node.id}"
+                    )
+                    continue
+                nodes.append(node)
+            node_ids = {node.id for node in nodes}
+            edges: list[DiagramEdge] = []
+            for edge in diagram.edges:
+                if (
+                    edge.source_node_id not in node_ids
+                    or edge.target_node_id not in node_ids
+                    or not set(edge.relationship_ids) <= relationship_ids
+                ):
+                    notes.append(
+                        f"Omitted diagram edge with unsupported references: {diagram.id}:{edge.id}"
+                    )
+                    continue
+                edges.append(edge)
+            if not nodes:
+                notes.append(f"Omitted empty architecture diagram: {diagram.id}")
+                continue
+            architecture_diagrams.append(
+                diagram.model_copy(update={"nodes": nodes, "edges": edges})
+            )
+
         verified = VerifiedProjectModel(
-            **draft.model_dump(exclude={"entities", "relationships", "flows"}),
+            **draft.model_dump(
+                exclude={"entities", "relationships", "flows", "architecture_diagrams"}
+            ),
             snapshot_id=snapshot_id,
             schema_version=schema_version,
             graph_version=graph_version,
@@ -87,6 +123,7 @@ class ProjectModelVerifier:
             entities=entities,
             relationships=relationships,
             flows=flows,
+            architecture_diagrams=architecture_diagrams,
             verification_notes=notes,
             usage=usage,
         )

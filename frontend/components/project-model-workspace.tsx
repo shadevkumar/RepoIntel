@@ -1,11 +1,12 @@
 import { ArrowUpRight, CheckCircle2, GitBranch, Sparkles } from "lucide-react";
 
-import { ArchitectureExplorer } from "@/components/architecture-explorer";
+import { ArchitectureWorkspace } from "@/components/architecture-workspace";
 import { BrandMark } from "@/components/brand-mark";
 import { GitHubIcon } from "@/components/github-icon";
 import { InvestigationPanel } from "@/components/investigation-panel";
 import { ProjectTimelinePanel } from "@/components/project-timeline";
 import { RepositoryInput } from "@/components/repository-input";
+import { SectionNavigation } from "@/components/section-navigation";
 import { VisualFocusProvider } from "@/components/visual-focus-provider";
 import type {
   ProjectModel,
@@ -60,15 +61,7 @@ export function ProjectModelWorkspace({
             </span>
           </header>
 
-          <nav
-            className="project-model-nav"
-            aria-label="Project model sections"
-          >
-            <a href="#overview">Overview</a>
-            <a href="#architecture">Architecture</a>
-            <a href="#flows">Execution flows</a>
-            <a href="#evidence">Evidence</a>
-          </nav>
+          <SectionNavigation />
 
           <section className="project-model-intro" id="overview">
             <span className="workspace-kicker">Living project model</span>
@@ -107,7 +100,7 @@ export function ProjectModelWorkspace({
                 connections, and exact source evidence.
               </p>
             </header>
-            <ArchitectureExplorer
+            <ArchitectureWorkspace
               model={model}
               repositoryUrl={repository.public_url}
               branch={repository.default_branch}

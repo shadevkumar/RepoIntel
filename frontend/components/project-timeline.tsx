@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GitCompareArrows, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -28,6 +28,17 @@ export function ProjectTimelinePanel({
   const [refreshing, setRefreshing] = useState(false);
   const [stage, setStage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const changeCounts = useMemo(() => {
+    const counts = {
+      newly_represented: 0,
+      no_longer_represented: 0,
+      modified: 0,
+    };
+    for (const change of comparison?.changes ?? [])
+      counts[change.change_kind] += 1;
+    return counts;
+  }, [comparison]);
 
   useEffect(() => {
     let cancelled = false;
@@ -118,26 +129,62 @@ export function ProjectTimelinePanel({
       ) : (
         <>
           <div className="timeline-commits">
-            <span>{timeline.snapshots[1].commit_sha.slice(0, 8)}</span>
+            <span>
+              <small>Previous model</small>
+              {timeline.snapshots[1].commit_sha.slice(0, 8)}
+            </span>
             <i aria-hidden="true" />
-            <span>{timeline.snapshots[0].commit_sha.slice(0, 8)}</span>
-            <small>{comparison?.changes.length ?? 0} verified changes</small>
+            <span>
+              <small>Latest model</small>
+              {timeline.snapshots[0].commit_sha.slice(0, 8)}
+            </span>
+            <small>{comparison?.changes.length ?? 0} model differences</small>
           </div>
           {comparison?.changes.length ? (
-            <div className="timeline-changes">
-              {comparison.changes.slice(0, 8).map((change) => (
-                <article key={`${change.element_kind}:${change.element_id}`}>
-                  <span data-change={change.change_kind}>
-                    {change.change_kind}
-                  </span>
-                  <div>
-                    <strong>{change.label}</strong>
-                    <p>{change.explanation}</p>
-                  </div>
-                  <small>{change.element_kind}</small>
-                </article>
-              ))}
-            </div>
+            <>
+              <div
+                className="timeline-summary"
+                aria-label="Model difference summary"
+              >
+                <span>{changeCounts.modified} changed</span>
+                <span>{changeCounts.newly_represented} newly represented</span>
+                <span>
+                  {changeCounts.no_longer_represented} no longer represented
+                </span>
+              </div>
+              <p className="timeline-context">
+                These are differences between two AI-generated, source-verified
+                models—not direct claims that code was added or deleted.
+              </p>
+              <div className="timeline-changes">
+                {(showAll
+                  ? comparison.changes
+                  : comparison.changes.slice(0, 6)
+                ).map((change) => (
+                  <article key={`${change.element_kind}:${change.element_id}`}>
+                    <span data-change={change.change_kind}>
+                      {changeLabel(change.change_kind)}
+                    </span>
+                    <div>
+                      <strong>{change.label}</strong>
+                      <p>{change.explanation}</p>
+                    </div>
+                    <small>{change.element_kind}</small>
+                  </article>
+                ))}
+              </div>
+              {comparison.changes.length > 6 ? (
+                <button
+                  className="timeline-show-all"
+                  type="button"
+                  onClick={() => setShowAll((current) => !current)}
+                >
+                  {showAll
+                    ? "Show summary"
+                    : `Show all ${comparison.changes.length} differences`}
+                </button>
+              ) : null}
+            </>
           ) : (
             <p className="timeline-empty">
               The two verified architectural models are equivalent. Source files
@@ -148,4 +195,12 @@ export function ProjectTimelinePanel({
       )}
     </section>
   );
+}
+
+function changeLabel(
+  kind: ProjectModelComparison["changes"][number]["change_kind"],
+): string {
+  if (kind === "newly_represented") return "New in model";
+  if (kind === "no_longer_represented") return "Not in model";
+  return "Changed";
 }
