@@ -17,6 +17,7 @@ from repointel_api.infrastructure.database.analysis_jobs import AnalysisJobStore
 from repointel_api.infrastructure.database.checkpoints import postgres_checkpointer
 from repointel_api.infrastructure.database.evidence_store import EvidenceIndexStore
 from repointel_api.infrastructure.database.project_model_store import SqlProjectModelWriter
+from repointel_api.infrastructure.database.tool_observations import ToolObservationRecorder
 from repointel_api.infrastructure.queue.celery_app import celery_app
 from repointel_api.infrastructure.repositories import (
     RepositoryWorkspaceLimits,
@@ -24,12 +25,13 @@ from repointel_api.infrastructure.repositories import (
 )
 from repointel_api.intelligence.graphs.baseline import BaselineContext
 from repointel_api.intelligence.indexing import RepositoryIndexer
-from repointel_api.intelligence.tools import RepositoryEvidenceTools
+from repointel_api.intelligence.tools import EvidenceToolExecutor, RepositoryEvidenceTools
+from repointel_api.intelligence.versions import EVIDENCE_INDEX_VERSION
 from repointel_api.services.github.reference import parse_github_repository
 
 from .retry_policy import FailureDisposition, classify_analysis_failure
 
-INDEX_VERSION = "evidence-v1"
+INDEX_VERSION = EVIDENCE_INDEX_VERSION
 
 
 @celery_app.task(  # type: ignore[untyped-decorator]
@@ -187,7 +189,17 @@ async def execute_baseline_analysis(job_id: UUID) -> None:
         writer = SqlProjectModelWriter(database, model_configuration=configuration)
         context = BaselineContext(
             gateway=gateway,
-            tools=RepositoryEvidenceTools(checkout.path, evidence),
+            tool_executor=EvidenceToolExecutor(
+                RepositoryEvidenceTools(checkout.path, evidence),
+                snapshot_id=snapshot.id,
+                commit_sha=checkout.commit_sha,
+                recorder=ToolObservationRecorder(
+                    database,
+                    snapshot_id=snapshot.id,
+                    run_kind="baseline",
+                    run_id=job_id,
+                ),
+            ),
             evidence=evidence,
             writer=writer,
             fast_model=settings.gemini_fast_model,

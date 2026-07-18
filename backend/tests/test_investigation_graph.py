@@ -34,7 +34,7 @@ from repointel_api.intelligence.model_gateway import (
     StructuredModelResponse,
     StructuredOutput,
 )
-from repointel_api.intelligence.tools import RepositoryEvidenceTools
+from repointel_api.intelligence.tools import EvidenceToolExecutor, RepositoryEvidenceTools
 from repointel_api.intelligence.verification.investigation import InvestigationVerifier
 
 
@@ -162,7 +162,11 @@ async def test_graph_uses_flash_and_allows_only_one_verified_deep_escalation(
     )
     context = InvestigationContext(
         gateway=gateway,
-        tools=RepositoryEvidenceTools(tmp_path, evidence),
+        tool_executor=EvidenceToolExecutor(
+            RepositoryEvidenceTools(tmp_path, evidence),
+            snapshot_id=project_model.snapshot_id,
+            commit_sha="a" * 40,
+        ),
         evidence=evidence,
         project_model=project_model,
         history=[{"role": "user", "text": "What owns this behavior?"}],

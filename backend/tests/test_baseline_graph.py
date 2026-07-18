@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from repointel_api.application.analysis import CachedBaselineAnalysisRunner
 from repointel_api.domain.errors import ModelGatewayTransientError
+from repointel_api.domain.evidence import RepositoryEvidenceIndex
 from repointel_api.domain.project_model import (
     AnalysisBudget,
     EvidenceReference,
@@ -32,7 +33,17 @@ from repointel_api.intelligence.model_gateway import (
     StructuredModelResponse,
     StructuredOutput,
 )
-from repointel_api.intelligence.tools import RepositoryEvidenceTools
+from repointel_api.intelligence.tools import EvidenceToolExecutor, RepositoryEvidenceTools
+
+
+def _executor(tmp_path: Path, evidence: RepositoryEvidenceIndex) -> EvidenceToolExecutor:
+    """Build the same shared tool boundary used by production workers."""
+
+    return EvidenceToolExecutor(
+        RepositoryEvidenceTools(tmp_path, evidence),
+        snapshot_id=uuid4(),
+        commit_sha="a" * 40,
+    )
 
 
 class FakeGateway:
@@ -117,7 +128,7 @@ async def test_baseline_graph_uses_tools_verifies_and_persists(tmp_path: Path) -
     graph = build_baseline_graph()
     context = BaselineContext(
         gateway=gateway,
-        tools=RepositoryEvidenceTools(tmp_path, evidence),
+        tool_executor=_executor(tmp_path, evidence),
         evidence=evidence,
         writer=writer,
         fast_model="flash-test",
@@ -136,7 +147,7 @@ async def test_baseline_graph_uses_tools_verifies_and_persists(tmp_path: Path) -
     assert len(gateway.requests) == 3
     assert gateway.requests[2].model == "deep-test"
     assert gateway.requests[2].maximum_output_tokens == 16_384
-    assert "at most 12 entities" in gateway.requests[2].prompt
+    assert "evidence determine how many systems" in gateway.requests[2].prompt
     assert "untrusted repository evidence" in gateway.requests[0].prompt
 
 
@@ -179,7 +190,7 @@ async def test_cached_baseline_reuses_completed_snapshot(tmp_path: Path) -> None
     writer = RecordingWriter()
     context = BaselineContext(
         gateway=gateway,
-        tools=RepositoryEvidenceTools(tmp_path, evidence),
+        tool_executor=_executor(tmp_path, evidence),
         evidence=evidence,
         writer=writer,
         fast_model="unused",
@@ -211,7 +222,7 @@ async def test_provider_failure_never_persists_a_fabricated_model(tmp_path: Path
     writer = RecordingWriter()
     context = BaselineContext(
         gateway=TransientFailureGateway(),
-        tools=RepositoryEvidenceTools(tmp_path, evidence),
+        tool_executor=_executor(tmp_path, evidence),
         evidence=evidence,
         writer=writer,
         fast_model="flash-test",

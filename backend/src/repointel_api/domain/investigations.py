@@ -71,15 +71,15 @@ class InvestigationClaim(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,99}$")
     text: str = Field(min_length=1, max_length=2_000)
     confidence: float = Field(ge=0, le=1)
-    evidence_ids: list[str] = Field(min_length=1, max_length=12)
+    evidence_ids: list[str] = Field(min_length=1)
 
 
 class VisualScene(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    entity_ids: list[str] = Field(default_factory=list, max_length=100)
-    relationship_ids: list[str] = Field(default_factory=list, max_length=300)
-    flow_ids: list[str] = Field(default_factory=list, max_length=30)
+    entity_ids: list[str] = Field(default_factory=list)
+    relationship_ids: list[str] = Field(default_factory=list)
+    flow_ids: list[str] = Field(default_factory=list)
     focus_entity_id: str | None = None
 
 
@@ -94,7 +94,7 @@ class InvestigationUiAction(BaseModel):
         "show_flow",
         "mark_uncertainty",
     ]
-    entity_ids: list[str] = Field(default_factory=list, max_length=100)
+    entity_ids: list[str] = Field(default_factory=list)
     flow_id: str | None = None
     evidence_id: str | None = None
     explanation: str | None = Field(default=None, max_length=1_000)
@@ -104,12 +104,12 @@ class InvestigationResponseDraft(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     answer: str = Field(min_length=1, max_length=12_000)
-    claims: list[InvestigationClaim] = Field(default_factory=list, max_length=40)
-    evidence: list[InvestigationEvidence] = Field(default_factory=list, max_length=80)
+    claims: list[InvestigationClaim] = Field(default_factory=list)
+    evidence: list[InvestigationEvidence] = Field(default_factory=list)
     visual_scene: VisualScene = Field(default_factory=VisualScene)
-    ui_actions: list[InvestigationUiAction] = Field(default_factory=list, max_length=40)
-    uncertainties: list[str] = Field(default_factory=list, max_length=30)
-    suggested_questions: list[str] = Field(default_factory=list, max_length=8)
+    ui_actions: list[InvestigationUiAction] = Field(default_factory=list)
+    uncertainties: list[str] = Field(default_factory=list)
+    suggested_questions: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def references_declared_evidence(self) -> "InvestigationResponseDraft":
@@ -162,6 +162,7 @@ class InvestigationBudget(BaseModel):
     maximum_model_calls: int = Field(default=4, ge=2, le=8)
     maximum_tool_calls: int = Field(default=10, ge=1, le=30)
     maximum_retrieved_characters: int = Field(default=60_000, ge=1_000, le=300_000)
+    maximum_conversation_characters: int = Field(default=20_000, ge=1_000, le=100_000)
     maximum_output_tokens_per_call: int = Field(default=4_096, ge=256, le=16_384)
     allow_deep_escalation: bool = True
     timeout_seconds: int = Field(default=180, ge=10, le=600)

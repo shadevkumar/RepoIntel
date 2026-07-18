@@ -214,6 +214,45 @@ class EvidenceChunkRecord(TimestampedRecord, Base):
     text: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class EvidenceToolObservationRecord(TimestampedRecord, Base):
+    """Persist one repository-tool result with its provenance and run identity."""
+
+    __tablename__ = "evidence_tool_observations"
+    __table_args__ = (
+        UniqueConstraint(
+            "run_kind",
+            "run_id",
+            "observation_id",
+            name="uq_evidence_tool_observations_run_observation",
+        ),
+        Index(
+            "ix_evidence_tool_observations_snapshot_run",
+            "snapshot_id",
+            "run_kind",
+            "run_id",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    snapshot_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("repository_snapshots.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    run_kind: Mapped[str] = mapped_column(String(50), nullable=False)
+    run_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    observation_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    tool_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    input_payload: Mapped[dict[str, object]] = mapped_column("input", JSONB, nullable=False)
+    result: Mapped[object] = mapped_column(JSONB, nullable=False)
+    evidence: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    retrieved_characters: Mapped[int] = mapped_column(Integer, nullable=False)
+    truncated: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    limitations: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    error_code: Mapped[str | None] = mapped_column(String(100))
+    error_message: Mapped[str | None] = mapped_column(Text)
+
+
 class ProjectModelRecord(TimestampedRecord, Base):
     __tablename__ = "project_models"
     __table_args__ = (

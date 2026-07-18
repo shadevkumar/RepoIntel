@@ -7,6 +7,10 @@ from repointel_api.domain.jobs import (
     RepositorySubmissionResult,
 )
 from repointel_api.infrastructure.database.analysis_jobs import AnalysisJobStore
+from repointel_api.intelligence.versions import (
+    BASELINE_GRAPH_VERSION,
+    EVIDENCE_INDEX_VERSION,
+)
 from repointel_api.services.github.reference import parse_github_repository
 
 from .dispatcher import AnalysisJobDispatcher
@@ -25,8 +29,8 @@ class AnalysisJobService:
             (
                 "baseline",
                 reference.slug.casefold(),
-                "evidence-v1",
-                "baseline-graph-v1",
+                EVIDENCE_INDEX_VERSION,
+                BASELINE_GRAPH_VERSION,
             )
         )
         deduplication_key = sha256(identity.encode()).hexdigest()

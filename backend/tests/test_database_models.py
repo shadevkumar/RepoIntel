@@ -10,6 +10,10 @@ def test_initial_persistence_tables_are_registered() -> None:
     assert models.SourceSymbolRecord.__table__ is Base.metadata.tables["source_symbols"]
     assert models.SourceRelationshipRecord.__table__ is Base.metadata.tables["source_relationships"]
     assert models.EvidenceChunkRecord.__table__ is Base.metadata.tables["evidence_chunks"]
+    assert (
+        models.EvidenceToolObservationRecord.__table__
+        is Base.metadata.tables["evidence_tool_observations"]
+    )
     assert models.ProjectModelRecord.__table__ is Base.metadata.tables["project_models"]
     assert (
         models.InvestigationThreadRecord.__table__ is Base.metadata.tables["investigation_threads"]

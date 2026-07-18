@@ -90,7 +90,7 @@ class InvestigationVerifier:
                     "evidence": evidence,
                     "visual_scene": scene,
                     "ui_actions": actions,
-                    "uncertainties": uncertainties[:30],
+                    "uncertainties": uncertainties,
                 }
             ),
             notes=notes,

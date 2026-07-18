@@ -1,6 +1,6 @@
 # RepoIntel product intelligence and code-learning roadmap
 
-Status: FastAPI cleanup complete; remaining cleanup has not started
+Status: Repository Evidence Engine v2 foundation complete
 Last updated: 2026-07-18
 
 ## Purpose
@@ -390,7 +390,8 @@ boundary between HTTP request handling and Celery background execution.
 
 ## Explicitly deferred
 
-Until the cleanup and walkthrough are complete, do not begin:
+The user approved Repository Evidence Engine v2 on 2026-07-18. The following work remains deferred
+until that evidence foundation and the intervening intelligence phases pass their gates:
 
 - React Flow or ELK integration
 - Excalidraw integration
@@ -399,5 +400,39 @@ Until the cleanup and walkthrough are complete, do not begin:
 - Temporal-question expansion
 - New product-intelligence agent nodes
 
-The next action is the evidence-based cleanup and self-explanation audit. The user will explicitly
-say when to begin it and will separately say when to begin the guided walkthrough.
+### DiagramSpec to Excalidraw boundary
+
+Excalidraw is an output adapter, not an intelligence dependency. The future diagram pipeline is:
+
+```text
+Verified temporal knowledge
+→ renderer-independent DiagramSpec
+→ deterministic layout and edge routing
+→ primary interactive graph renderer
+→ optional Excalidraw element export/editing adapter
+```
+
+Gemini may choose the concepts and verified relationships that belong in `DiagramSpec`, but it must
+not emit Excalidraw element JSON, coordinates, dimensions, bindings, or renderer-specific IDs. This
+keeps the same verified diagram usable in the product canvas, Excalidraw, exports, and future
+renderers without making repository intelligence depend on one UI library.
+
+### Repository Evidence Engine v2 foundation completed on 2026-07-18
+
+- Added one typed evidence executor shared by baseline and conversational investigations.
+- Added stable observation identities tied to snapshot, commit, tool, and canonical arguments.
+- Added bounded manifest/workspace inspection, Git history, and ref-comparison tools without
+  executing checked-out code or invoking a shell.
+- Persisted successful, truncated, and failed tool observations with run provenance so every AI
+  investigation can be audited.
+- Removed fixed architecture-output counts, citation counts, inventory item counts, and
+  conversation-message counts from the intelligence flow.
+- Replaced hidden item slicing with explicit character budgets that retain complete JSON records,
+  disclose truncation, and never rank evidence by repository name, path keyword, or framework.
+- Centralized evidence, graph, prompt, and project-model versions for cache invalidation and
+  reproducibility.
+
+The remaining evidence-engine extensions—GitHub pull requests and issues, richer ownership
+signals, and language-specific relationship adapters—will be added as generic evidence providers.
+They must pass the same no-keyword-inference and provenance requirements before the next
+intelligence subsystem depends on them.

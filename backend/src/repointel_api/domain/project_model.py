@@ -29,7 +29,7 @@ class ProjectEntity(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     entity_type: str = Field(min_length=1, max_length=100)
     responsibility: str = Field(min_length=1, max_length=2_000)
-    evidence: list[EvidenceReference] = Field(default_factory=list, max_length=12)
+    evidence: list[EvidenceReference] = Field(default_factory=list)
     confidence: float = Field(ge=0, le=1)
     uncertainty: str | None = Field(default=None, max_length=1_000)
 
@@ -48,7 +48,7 @@ class ProjectRelationship(BaseModel):
     target_entity_id: str
     relationship_type: str = Field(min_length=1, max_length=100)
     explanation: str = Field(min_length=1, max_length=2_000)
-    evidence: list[EvidenceReference] = Field(default_factory=list, max_length=12)
+    evidence: list[EvidenceReference] = Field(default_factory=list)
     confidence: float = Field(ge=0, le=1)
     uncertainty: str | None = Field(default=None, max_length=1_000)
 
@@ -66,7 +66,7 @@ class ProjectFlowStep(BaseModel):
     entity_id: str | None = None
     title: str = Field(min_length=1, max_length=200)
     explanation: str = Field(min_length=1, max_length=2_000)
-    evidence: list[EvidenceReference] = Field(min_length=1, max_length=8)
+    evidence: list[EvidenceReference] = Field(min_length=1)
 
 
 class ProjectFlow(BaseModel):
@@ -75,7 +75,7 @@ class ProjectFlow(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,99}$")
     name: str = Field(min_length=1, max_length=200)
     purpose: str = Field(min_length=1, max_length=1_000)
-    steps: list[ProjectFlowStep] = Field(min_length=2, max_length=20)
+    steps: list[ProjectFlowStep] = Field(min_length=2)
     confidence: float = Field(ge=0, le=1)
 
 
@@ -83,10 +83,10 @@ class ProjectModelDraft(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     summary: str = Field(min_length=1, max_length=4_000)
-    entities: list[ProjectEntity] = Field(max_length=16)
-    relationships: list[ProjectRelationship] = Field(max_length=32)
-    flows: list[ProjectFlow] = Field(max_length=8)
-    uncertainties: list[str] = Field(default_factory=list, max_length=50)
+    entities: list[ProjectEntity] = Field(default_factory=list)
+    relationships: list[ProjectRelationship] = Field(default_factory=list)
+    flows: list[ProjectFlow] = Field(default_factory=list)
+    uncertainties: list[str] = Field(default_factory=list)
 
 
 class VerifiedProjectModel(ProjectModelDraft):

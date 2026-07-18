@@ -13,9 +13,10 @@ from repointel_api.infrastructure.database import Database
 from repointel_api.infrastructure.database.checkpoints import postgres_checkpointer
 from repointel_api.infrastructure.database.evidence_store import EvidenceIndexStore
 from repointel_api.infrastructure.database.investigations import InvestigationStore
+from repointel_api.infrastructure.database.tool_observations import ToolObservationRecorder
 from repointel_api.infrastructure.queue.celery_app import celery_app
 from repointel_api.intelligence.graphs.investigation import InvestigationContext
-from repointel_api.intelligence.tools import RepositoryEvidenceTools
+from repointel_api.intelligence.tools import EvidenceToolExecutor, RepositoryEvidenceTools
 
 from .retry_policy import FailureDisposition, classify_analysis_failure
 
@@ -113,12 +114,21 @@ async def execute_investigation(response_id: UUID) -> None:
         )
         context = InvestigationContext(
             gateway=gateway,
-            tools=RepositoryEvidenceTools(Path(checkout_path), evidence),
+            tool_executor=EvidenceToolExecutor(
+                RepositoryEvidenceTools(Path(checkout_path), evidence),
+                snapshot_id=context_records.snapshot.id,
+                commit_sha=context_records.snapshot.commit_sha,
+                recorder=ToolObservationRecorder(
+                    database,
+                    snapshot_id=context_records.snapshot.id,
+                    run_kind="investigation",
+                    run_id=response_id,
+                ),
+            ),
             evidence=evidence,
             project_model=project_model,
             history=[
-                {"role": message.role, "text": message.text}
-                for message in context_records.messages[-12:]
+                {"role": message.role, "text": message.text} for message in context_records.messages
             ],
             fast_model=settings.gemini_fast_model,
             deep_model=settings.gemini_deep_model,
